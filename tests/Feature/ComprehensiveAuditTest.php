@@ -1,0 +1,543 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AdoptionAnnouncement;
+use App\Models\AdoptionApplication;
+use App\Models\AdoptionFavorite;
+use App\Models\AdoptionHandover;
+use App\Models\Animal;
+use App\Models\AnimalCategory;
+use App\Models\AnimalType;
+use App\Models\Article;
+use App\Models\Conversation;
+use App\Models\Faq;
+use App\Models\Message;
+use App\Models\Partner;
+use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class ComprehensiveAuditTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $superAdmin;
+    private User $petugas;
+    private User $memberA;
+    private User $memberB;
+    private User $memberC;
+    private AnimalCategory $category;
+    private AnimalType $type;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolePermissionSeeder::class);
+
+        $this->superAdmin = User::factory()->create(['is_active' => true, 'name' => 'Super Admin Test']);
+        $this->superAdmin->assignRole('Super Admin');
+
+        $this->petugas = User::factory()->create(['is_active' => true, 'name' => 'Petugas Test']);
+        $this->petugas->assignRole('Petugas');
+
+        $this->memberA = User::factory()->create(['is_active' => true, 'name' => 'Member A', 'phone' => '08111111111', 'city' => 'Jakarta', 'province' => 'DKI Jakarta', 'address' => 'Jl. A']);
+        $this->memberA->assignRole('Member');
+
+        $this->memberB = User::factory()->create(['is_active' => true, 'name' => 'Member B', 'phone' => '08222222222', 'city' => 'Bandung', 'province' => 'Jawa Barat', 'address' => 'Jl. B']);
+        $this->memberB->assignRole('Member');
+
+        $this->memberC = User::factory()->create(['is_active' => true, 'name' => 'Member C']);
+        $this->memberC->assignRole('Member');
+
+        $this->category = AnimalCategory::create(['name' => 'Mamalia', 'slug' => 'mamalia', 'is_active' => true]);
+        $this->type = AnimalType::create(['animal_category_id' => $this->category->id, 'name' => 'Kucing', 'slug' => 'kucing', 'is_active' => true]);
+    }
+
+    public function test_guest_public_pages_and_auth_redirects(): void
+    {
+        $animal = Animal::create([
+            'user_id' => $this->memberA->id,
+            'animal_type_id' => $this->type->id,
+            'name' => 'Bubu',
+            'sex' => 'male',
+            'age_description' => '1 tahun',
+            'description' => 'Kucing sehat',
+            'health_condition' => 'Sehat',
+            'vaccination_status' => 'complete',
+            'sterilization_status' => 'sterilized',
+        ]);
+        $announcement = AdoptionAnnouncement::create([
+            'animal_id' => $animal->id,
+            'title' => 'Adopsi Bubu',
+            'slug' => 'adopsi-bubu',
+            'story' => 'Cerita Bubu',
+            'adoption_reason' => 'Pindah',
+            'adoption_requirements' => 'Sayang hewan',
+            'urgency_level' => 'normal',
+            'province' => 'DKI Jakarta',
+            'city' => 'Jakarta Selatan',
+            'expires_at' => now()->addDays(10),
+            'review_status' => 'approved',
+            'publication_status' => 'published',
+            'published_at' => now(),
+        ]);
+        $article = Article::create([
+            'author_id' => $this->superAdmin->id,
+            'title' => 'Merawat Hewan',
+            'slug' => 'merawat-hewan',
+            'category' => 'Perawatan',
+            'excerpt' => 'Ringkasan',
+            'content' => 'Isi artikel',
+            'status' => 'published',
+            'is_published' => true,
+            'published_at' => now(),
+        ]);
+        Faq::create(['question' => 'Tanya?', 'answer' => 'Jawab.', 'category' => 'Umum', 'sort_order' => 1, 'is_active' => true]);
+        $partner = Partner::create([
+            'name' => 'Shelter Kita',
+            'slug' => 'shelter-kita',
+            'type' => 'shelter',
+            'contact_person' => 'Ani',
+            'phone' => '0812345',
+            'address' => 'Jl. Mitra',
+            'city' => 'Jakarta',
+            'province' => 'DKI Jakarta',
+            'description' => 'Deskripsi',
+            'partnership_status' => 'active',
+            'is_verified' => true,
+        ]);
+
+        // Public pages must return 200
+        foreach ([
+            route('home'),
+            route('public.announcements.index'),
+            route('public.announcements.index', ['search' => 'Bubu', 'sort' => 'urgent']),
+            route('public.announcements.show', $announcement->slug),
+            route('articles.public'),
+            route('articles.show', $article->slug),
+            route('faqs.public'),
+            route('partners.public'),
+            route('partners.show', $partner->slug),
+            route('login'),
+            route('register'),
+            route('password.request'),
+        ] as $url) {
+            $this->get($url)->assertOk();
+        }
+
+        // Public API endpoints
+        $this->getJson('/api/v1/animals')->assertOk();
+        $this->getJson('/api/v1/categories')->assertOk();
+        $this->getJson('/api/v1/statistics')->assertOk();
+
+        // Guest favorite action redirects to login with info
+        $this->get(route('public.announcements.action', [$announcement->slug, 'favorite']))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('info');
+
+        // 404 on missing public slugs
+        $this->get('/pengumuman-adopsi/tidak-ada-slug')->assertNotFound();
+        $this->get('/artikel/tidak-ada-slug')->assertNotFound();
+        $this->get('/mitra/tidak-ada-slug')->assertNotFound();
+
+        // Protected routes redirect guest to login
+        foreach ([
+            route('dashboard'),
+            route('member.dashboard'),
+            route('petugas.dashboard'),
+            route('super-admin.dashboard'),
+            route('profile.edit'),
+            route('notifications.index'),
+            route('handovers.index'),
+            route('conversations.index'),
+            route('announcement-reviews.index'),
+            route('petugas.applications.index'),
+            route('super-admin.users.index'),
+            route('super-admin.roles.index'),
+        ] as $protectedUrl) {
+            $this->get($protectedUrl)->assertRedirect(route('login'));
+        }
+    }
+
+    public function test_role_based_access_control_across_all_roles(): void
+    {
+        $superAdminOnlyUrls = [
+            route('super-admin.dashboard'),
+            route('super-admin.announcements.index'),
+            route('super-admin.users.index'),
+            route('super-admin.roles.index'),
+            route('super-admin.categories.index'),
+            route('super-admin.partners.index'),
+            route('super-admin.articles.index'),
+            route('super-admin.faqs.index'),
+            route('super-admin.reports.index'),
+            route('super-admin.reports.print'),
+            route('super-admin.activity-logs.index'),
+            route('super-admin.conversations.index'),
+        ];
+
+        $petugasUrls = [
+            route('petugas.dashboard'),
+            route('petugas.announcements.index'),
+            route('petugas.categories.index'),
+            route('petugas.reports.index'),
+            route('petugas.users.index'),
+            route('petugas.conversations.index'),
+            route('announcement-reviews.index'),
+            route('petugas.applications.index'),
+            route('petugas.type-requests.index'),
+            route('petugas.coordinations.index'),
+        ];
+
+        $memberUrls = [
+            route('member.dashboard'),
+            route('member.animals.index'),
+            route('member.animals.create'),
+            route('member.applications.index'),
+            route('member.adoptions.history'),
+            route('member.favorites.index'),
+        ];
+
+        $sharedAuthUrls = [
+            route('profile.edit'),
+            route('notifications.index'),
+            route('handovers.index'),
+            route('conversations.index'),
+        ];
+
+        // 1. Member: allowed on Member + Shared, 403 on Petugas & Super Admin
+        foreach (array_merge($memberUrls, $sharedAuthUrls) as $url) {
+            $this->actingAs($this->memberA)->get($url)->assertOk();
+        }
+        foreach (array_merge($petugasUrls, $superAdminOnlyUrls) as $url) {
+            $this->actingAs($this->memberA)->get($url)->assertForbidden();
+        }
+
+        // 2. Petugas: allowed on Petugas + Shared, 403 on Member-only & Super Admin-only
+        foreach (array_merge($petugasUrls, $sharedAuthUrls) as $url) {
+            $this->actingAs($this->petugas)->get($url)->assertOk();
+        }
+        foreach (array_merge($memberUrls, $superAdminOnlyUrls) as $url) {
+            $this->actingAs($this->petugas)->get($url)->assertForbidden();
+        }
+
+        // 3. Super Admin: allowed on Super Admin + Shared + Operational Petugas routes, 403 on Member-only
+        $superAdminAllowed = array_merge($superAdminOnlyUrls, $sharedAuthUrls, [
+            route('announcement-reviews.index'),
+            route('petugas.applications.index'),
+            route('petugas.type-requests.index'),
+            route('petugas.coordinations.index'),
+            route('petugas.conversations.index'),
+        ]);
+        foreach ($superAdminAllowed as $url) {
+            $this->actingAs($this->superAdmin)->get($url)->assertOk();
+        }
+        foreach ($memberUrls as $url) {
+            $this->actingAs($this->superAdmin)->get($url)->assertForbidden();
+        }
+    }
+
+    public function test_idor_and_ownership_protection(): void
+    {
+        $animal = Animal::create([
+            'user_id' => $this->memberA->id,
+            'animal_type_id' => $this->type->id,
+            'name' => 'Luna',
+            'sex' => 'female',
+            'age_description' => '8 bulan',
+            'description' => 'Lucu',
+            'health_condition' => 'Sehat',
+            'vaccination_status' => 'complete',
+            'sterilization_status' => 'not_sterilized',
+        ]);
+        $announcement = AdoptionAnnouncement::create([
+            'animal_id' => $animal->id,
+            'title' => 'Adopsi Luna',
+            'slug' => 'adopsi-luna',
+            'story' => 'Cerita',
+            'adoption_reason' => 'Alasan',
+            'adoption_requirements' => 'Syarat',
+            'urgency_level' => 'normal',
+            'province' => 'DKI Jakarta',
+            'city' => 'Jakarta',
+            'expires_at' => now()->addDays(10),
+            'review_status' => 'revision_requested',
+            'publication_status' => 'unpublished',
+        ]);
+
+        // Member B cannot view/edit/update/delete Member A's animal
+        $this->actingAs($this->memberB)->get(route('member.animals.show', $animal))->assertForbidden();
+        $this->actingAs($this->memberB)->get(route('member.animals.edit', $animal))->assertForbidden();
+        $this->actingAs($this->memberB)->put(route('member.animals.update', $animal), [])->assertForbidden();
+        $this->actingAs($this->memberB)->delete(route('member.animals.destroy', $animal))->assertForbidden();
+
+        // Member B's application cannot be viewed/cancelled by Member C
+        $application = AdoptionApplication::create([
+            'adoption_announcement_id' => $announcement->id,
+            'applicant_id' => $this->memberB->id,
+            'status' => 'pending',
+            'reason' => 'Ingin merawat',
+            'experience' => 'Ada',
+            'living_environment' => 'Rumah',
+            'care_plan' => 'Baik',
+        ]);
+        $this->actingAs($this->memberC)->get(route('member.applications.show', $application))->assertForbidden();
+        $this->actingAs($this->memberC)->patch(route('member.applications.cancel', $application))->assertForbidden();
+
+        // Handover between Member A (owner) & Member B (adopter) cannot be accessed by Member C
+        $handover = AdoptionHandover::create([
+            'adoption_application_id' => $application->id,
+            'status' => 'waiting_confirmation',
+        ]);
+        $this->actingAs($this->memberC)->get(route('handovers.show', $handover))->assertForbidden();
+        $this->actingAs($this->memberC)->post(route('handovers.confirm-owner', $handover))->assertForbidden();
+        $this->actingAs($this->memberC)->post(route('handovers.confirm-adopter', $handover))->assertForbidden();
+        $this->actingAs($this->memberA)->post(route('handovers.confirm-adopter', $handover))->assertForbidden();
+        $this->actingAs($this->memberB)->post(route('handovers.confirm-owner', $handover))->assertForbidden();
+
+        // Conversation belonging to Member A cannot be accessed by Member B
+        $conversation = Conversation::create([
+            'member_id' => $this->memberA->id,
+            'adoption_announcement_id' => $announcement->id,
+            'status' => Conversation::STATUS_IN_PROGRESS,
+            'is_active' => true,
+        ]);
+        $message = Message::create([
+            'conversation_id' => $conversation->id,
+            'sender_id' => $this->memberA->id,
+            'message' => 'Pesan rahasia Member A',
+        ]);
+        $this->actingAs($this->memberB)->get(route('conversations.show', $conversation))->assertForbidden();
+        $this->actingAs($this->memberB)->post(route('conversations.messages.send', $conversation), ['message' => 'Hack'])->assertForbidden();
+        $this->actingAs($this->memberB)->patch(route('conversations.messages.edit', [$conversation, $message]), ['message' => 'Hack'])->assertForbidden();
+    }
+
+    public function test_full_end_to_end_adoption_and_handover_workflow(): void
+    {
+        Storage::fake('public');
+
+        // 1. Member A creates an animal + announcement
+        $photos = [
+            UploadedFile::fake()->image('p1.jpg'),
+            UploadedFile::fake()->image('p2.jpg'),
+            UploadedFile::fake()->image('p3.jpg'),
+        ];
+        $createRes = $this->actingAs($this->memberA)->post(route('member.animals.store'), [
+            'animal_category_id' => $this->category->id,
+            'animal_type_id' => $this->type->id,
+            'name' => 'Oyen',
+            'sex' => 'male',
+            'age_description' => '1 tahun',
+            'description' => 'Kucing oranye aktif.',
+            'health_condition' => 'Sehat dan lincah.',
+            'vaccination_status' => 'complete',
+            'sterilization_status' => 'sterilized',
+            'photos' => $photos,
+            'title' => 'Adopsi Oyen Si Manis',
+            'story' => 'Oyen ditemukan dan dirawat dengan baik.',
+            'adoption_reason' => 'Pemilik pindah ke luar negeri.',
+            'adoption_requirements' => 'Komitmen merawat selamanya.',
+            'urgency_level' => 'urgent',
+            'province' => 'DKI Jakarta',
+            'city' => 'Jakarta Pusat',
+            'expires_at' => now()->addDays(20)->format('Y-m-d'),
+        ]);
+        $createRes->assertSessionHas('success');
+
+        $animal = Animal::where('name', 'Oyen')->firstOrFail();
+        $announcement = AdoptionAnnouncement::where('animal_id', $animal->id)->firstOrFail();
+        $this->assertSame('pending', $announcement->review_status);
+
+        // 2. Petugas requests revision
+        $this->actingAs($this->petugas)->patch(route('announcement-reviews.request-revision', $announcement), [
+            'notes' => 'Mohon lengkapi deskripsi kebiasaan makan Oyen.',
+        ])->assertSessionHas('success');
+        $this->assertSame('revision_requested', $announcement->fresh()->review_status);
+
+        // 3. Member A edits & resubmits
+        $this->actingAs($this->memberA)->put(route('member.animals.update', $animal), [
+            'animal_type_id' => $this->type->id,
+            'name' => 'Oyen',
+            'sex' => 'male',
+            'age_description' => '1 tahun',
+            'description' => 'Kucing oranye aktif dan suka dry food.',
+            'health_condition' => 'Sehat dan lincah.',
+            'vaccination_status' => 'complete',
+            'sterilization_status' => 'sterilized',
+            'title' => 'Adopsi Oyen Si Manis',
+            'story' => 'Oyen ditemukan dan dirawat dengan baik.',
+            'adoption_reason' => 'Pemilik pindah ke luar negeri.',
+            'adoption_requirements' => 'Komitmen merawat selamanya.',
+            'urgency_level' => 'urgent',
+            'province' => 'DKI Jakarta',
+            'city' => 'Jakarta Pusat',
+            'expires_at' => now()->addDays(20)->format('Y-m-d'),
+        ])->assertSessionHas('success');
+        $this->assertSame('pending', $announcement->fresh()->review_status);
+
+        // 4. Petugas approves announcement
+        $this->actingAs($this->petugas)->patch(route('announcement-reviews.approve', $announcement), [
+            'notes' => 'Data lengkap dan valid.',
+        ])->assertSessionHas('success');
+        $announcement->refresh();
+        $this->assertSame('approved', $announcement->review_status);
+        $this->assertSame('published', $announcement->publication_status);
+
+        // 5. Appears in public catalog
+        $this->get(route('public.announcements.show', $announcement->slug))->assertOk()->assertSee('Oyen');
+
+        // 6. Member B toggles favorite
+        $this->actingAs($this->memberB)->post(route('member.favorites.toggle', $announcement))->assertSessionHas('success');
+        $this->assertDatabaseHas('adoption_favorites', [
+            'user_id' => $this->memberB->id,
+            'adoption_announcement_id' => $announcement->id,
+        ]);
+
+        // 7. Member A cannot apply to own animal
+        $this->actingAs($this->memberA)->get(route('member.applications.create', $announcement->slug))
+            ->assertRedirect(route('public.announcements.show', $announcement->slug))
+            ->assertSessionHas('error');
+
+        // 8. Member B submits adoption application
+        $this->actingAs($this->memberB)->post(route('member.applications.store', $announcement->slug), [
+            'applicant_phone' => '08222222222',
+            'applicant_age' => 25,
+            'applicant_address' => 'Jl. Merdeka 12',
+            'applicant_city' => 'Bandung',
+            'housing_type' => 'Rumah Pribadi',
+            'housing_permission' => 'yes',
+            'has_pet_experience' => 'yes',
+            'financial_readiness' => 'Siap sepenuhnya menanggung biaya pakan dan dokter hewan.',
+            'reason' => 'Saya ingin memberikan rumah yang hangat dan penuh kasih sayang untuk Oyen.',
+            'care_plan' => 'Vaksinasi rutin, pemeriksaan dokter hewan berkala, dan makanan berkualitas.',
+        ])->assertSessionHas('success');
+
+        $application = AdoptionApplication::where('applicant_id', $this->memberB->id)->firstOrFail();
+        $this->assertSame('pending', $application->status);
+
+        // 9. Petugas approves application -> Handover created
+        $this->actingAs($this->petugas)->patch(route('petugas.applications.update-status', $application), [
+            'status' => 'approved',
+            'notes' => 'Calon adopter sangat layak.',
+        ])->assertSessionHas('success');
+        $this->assertSame('approved', $application->fresh()->status);
+        $handover = AdoptionHandover::where('adoption_application_id', $application->id)->firstOrFail();
+
+        // 10. Owner & Adopter confirm handover -> Completed & Announcement becomes adopted
+        $this->actingAs($this->memberA)->post(route('handovers.confirm-owner', $handover), [
+            'notes' => 'Sudah diserahkan ke adopter.',
+        ])->assertSessionHas('success');
+        $this->assertSame('partially_confirmed', $handover->fresh()->status);
+
+        $this->actingAs($this->memberB)->post(route('handovers.confirm-adopter', $handover), [
+            'notes' => 'Sudah diterima dengan baik.',
+        ])->assertSessionHas('success');
+
+        $this->assertSame('completed', $handover->fresh()->status);
+        $this->assertSame('adopted', $announcement->fresh()->publication_status);
+
+        // 11. Appears in Member A & Member B adoption history
+        $this->actingAs($this->memberA)->get(route('member.adoptions.history'))->assertOk()->assertSee('Oyen');
+        $this->actingAs($this->memberB)->get(route('member.adoptions.history'))->assertOk()->assertSee('Oyen');
+    }
+
+    public function test_super_admin_crud_and_role_lock(): void
+    {
+        // Super Admin role permissions are locked
+        $superAdminRole = Role::findByName('Super Admin');
+        $this->actingAs($this->superAdmin)
+            ->post(route('super-admin.roles.sync-permissions', $superAdminRole), ['permissions' => []])
+            ->assertSessionHas('error');
+
+        // Super Admin creates & deletes User
+        $this->actingAs($this->superAdmin)->post(route('super-admin.users.store'), [
+            'name' => 'Akun Baru',
+            'email' => 'akunbaru@example.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'role' => 'Member',
+            'phone' => '08123456789',
+        ])->assertSessionHas('success');
+        $newUser = User::where('email', 'akunbaru@example.com')->firstOrFail();
+        $this->assertTrue($newUser->hasRole('Member'));
+
+        // Super Admin cannot delete self
+        $this->actingAs($this->superAdmin)->delete(route('super-admin.users.destroy', $this->superAdmin))
+            ->assertSessionHas('error');
+    }
+
+    public function test_all_detail_pages_and_pdf_exports(): void
+    {
+        $animal = Animal::create([
+            'user_id' => $this->memberA->id,
+            'animal_type_id' => $this->type->id,
+            'name' => 'Milo',
+            'sex' => 'male',
+            'age_description' => '2 tahun',
+            'description' => 'Sehat',
+            'health_condition' => 'Sehat',
+            'vaccination_status' => 'complete',
+            'sterilization_status' => 'sterilized',
+        ]);
+        $announcement = AdoptionAnnouncement::create([
+            'animal_id' => $animal->id,
+            'title' => 'Adopsi Milo',
+            'slug' => 'adopsi-milo',
+            'story' => 'Cerita Milo',
+            'adoption_reason' => 'Alasan',
+            'adoption_requirements' => 'Syarat',
+            'urgency_level' => 'urgent',
+            'province' => 'DKI Jakarta',
+            'city' => 'Jakarta',
+            'expires_at' => now()->addDays(10),
+            'review_status' => 'approved',
+            'publication_status' => 'published',
+            'published_at' => now(),
+        ]);
+        $application = AdoptionApplication::create([
+            'adoption_announcement_id' => $announcement->id,
+            'applicant_id' => $this->memberB->id,
+            'status' => 'approved',
+            'reason' => 'Ingin merawat Milo dengan baik.',
+            'experience' => 'Pernah memelihara kucing.',
+            'living_environment' => 'Status tempat tinggal: rumah_sendiri.',
+            'care_plan' => 'Rencana perawatan lengkap.',
+        ]);
+        $handover = AdoptionHandover::create([
+            'adoption_application_id' => $application->id,
+            'status' => 'waiting_confirmation',
+        ]);
+        $conversation = Conversation::create([
+            'member_id' => $this->memberB->id,
+            'adoption_announcement_id' => $announcement->id,
+            'status' => Conversation::STATUS_IN_PROGRESS,
+            'is_active' => true,
+        ]);
+
+        // Detail pages for Member
+        $this->actingAs($this->memberA)->get(route('member.animals.show', $animal))->assertOk();
+        $this->actingAs($this->memberB)->get(route('member.applications.show', $application))->assertOk();
+        $this->actingAs($this->memberB)->get(route('handovers.show', $handover))->assertOk();
+        $this->actingAs($this->memberB)->get(route('conversations.show', $conversation))->assertOk();
+
+        // Detail pages & PDF for Petugas
+        $this->actingAs($this->petugas)->get(route('announcement-reviews.show', $announcement))->assertOk();
+        $this->actingAs($this->petugas)->get(route('petugas.announcements.show', $announcement))->assertOk();
+        $this->actingAs($this->petugas)->get(route('petugas.applications.show', $application))->assertOk();
+        $this->actingAs($this->petugas)->get(route('petugas.users.show', $this->memberA))->assertOk();
+        $this->actingAs($this->petugas)->get(route('handovers.show', $handover))->assertOk();
+        $this->actingAs($this->petugas)->get(route('conversations.show', $conversation))->assertOk();
+        $this->actingAs($this->petugas)->get(route('petugas.reports.print'))->assertOk();
+        $this->actingAs($this->petugas)->get(route('petugas.reports.pdf'))->assertOk();
+
+        // Detail pages & PDF for Super Admin
+        $this->actingAs($this->superAdmin)->get(route('super-admin.announcements.show', $announcement))->assertOk();
+        $this->actingAs($this->superAdmin)->get(route('super-admin.reports.pdf'))->assertOk();
+    }
+}

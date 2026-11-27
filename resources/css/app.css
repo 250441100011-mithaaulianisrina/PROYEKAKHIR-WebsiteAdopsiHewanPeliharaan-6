@@ -1,0 +1,197 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+    /* Luxury ambient glows for dark cards */
+    .af-glow-emerald {
+        box-shadow: 0 10px 28px -6px rgba(25, 48, 39, 0.55), 0 0 18px -4px rgba(52, 211, 153, 0.22);
+    }
+    .af-glow-emerald:hover {
+        box-shadow: 0 14px 34px -6px rgba(25, 48, 39, 0.65), 0 0 26px -2px rgba(243, 200, 123, 0.35);
+    }
+
+    .af-glow-navy {
+        box-shadow: 0 10px 28px -6px rgba(22, 36, 71, 0.55), 0 0 18px -4px rgba(56, 189, 248, 0.22);
+    }
+    .af-glow-navy:hover {
+        box-shadow: 0 14px 34px -6px rgba(22, 36, 71, 0.65), 0 0 26px -2px rgba(56, 189, 248, 0.35);
+    }
+
+    .af-glow-burgundy {
+        box-shadow: 0 10px 28px -6px rgba(74, 21, 37, 0.55), 0 0 18px -4px rgba(251, 113, 133, 0.22);
+    }
+    .af-glow-burgundy:hover {
+        box-shadow: 0 14px 34px -6px rgba(74, 21, 37, 0.65), 0 0 26px -2px rgba(251, 113, 133, 0.35);
+    }
+
+    .af-glow-plum {
+        box-shadow: 0 10px 28px -6px rgba(49, 27, 71, 0.55), 0 0 18px -4px rgba(192, 132, 252, 0.22);
+    }
+    .af-glow-plum:hover {
+        box-shadow: 0 14px 34px -6px rgba(49, 27, 71, 0.65), 0 0 26px -2px rgba(192, 132, 252, 0.35);
+    }
+
+    .af-glow-teal {
+        box-shadow: 0 10px 28px -6px rgba(19, 59, 66, 0.55), 0 0 18px -4px rgba(45, 212, 191, 0.22);
+    }
+    .af-glow-teal:hover {
+        box-shadow: 0 14px 34px -6px rgba(19, 59, 66, 0.65), 0 0 26px -2px rgba(45, 212, 191, 0.35);
+    }
+
+    .af-glow-amber {
+        box-shadow: 0 10px 28px -6px rgba(77, 51, 18, 0.55), 0 0 18px -4px rgba(243, 200, 123, 0.28);
+    }
+    .af-glow-amber:hover {
+        box-shadow: 0 14px 34px -6px rgba(77, 51, 18, 0.65), 0 0 28px -2px rgba(243, 200, 123, 0.45);
+    }
+
+    .af-glow-gold-btn {
+        box-shadow: 0 4px 16px -2px rgba(243, 200, 123, 0.45);
+    }
+    .af-glow-gold-btn:hover {
+        box-shadow: 0 6px 22px 0 rgba(243, 200, 123, 0.65);
+    }
+
+    /* Subtle animated shimmer sweep on dark luxury cards */
+    .af-shimmer-card {
+        position: relative;
+        overflow: hidden;
+    }
+    .af-shimmer-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            115deg,
+            transparent 20%,
+            rgba(243, 200, 123, 0.08) 45%,
+            rgba(255, 255, 255, 0.14) 50%,
+            rgba(243, 200, 123, 0.08) 55%,
+            transparent 80%
+        );
+        transform: translateX(-120%);
+        animation: afShimmerSweep 6.5s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .af-shimmer-card:hover::after {
+        animation-duration: 2.8s;
+    }
+
+    /* Warm golden-cream surface for tables & containers */
+    .af-warm-card {
+        background-color: #FAF0DC;
+        border-color: #CDB58F;
+        box-shadow: 0 10px 26px -8px rgba(72, 52, 24, 0.14), 0 0 0 1px rgba(243, 200, 123, 0.22);
+    }
+
+    /* Subtle repeating paw-print, heart, and bone background motif */
+    .af-paw-pattern {
+        background-color: #E6D5B8;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%238b5e3c' fill-opacity='0.065'%3E%3Ccircle cx='24' cy='22' r='3.5'/%3E%3Ccircle cx='34' cy='18' r='3.5'/%3E%3Ccircle cx='44' cy='22' r='3.5'/%3E%3Cpath d='M34 27c-5.5 0-9.5 4-9.5 8.5 0 3.5 3.5 5.5 9.5 7 6-1.5 9.5-3.5 9.5-7 0-4.5-4-8.5-9.5-8.5z'/%3E%3Ccircle cx='84' cy='82' r='3'/%3E%3Ccircle cx='93' cy='78' r='3'/%3E%3Ccircle cx='102' cy='82' r='3'/%3E%3Cpath d='M93 86c-4.8 0-8.2 3.4-8.2 7.2 0 3 3 4.8 8.2 6 5.2-1.2 8.2-3 8.2-6 0-3.8-3.4-7.2-8.2-7.2z'/%3E%3Cpath d='M88 26c-1.8-2-4.8-2-6.5 0-.8.9-.8 2.2 0 3.1l6.5 6.4 6.5-6.4c.8-.9.8-2.2 0-3.1-1.7-2-4.7-2-6.5 0z'/%3E%3Crect x='22' y='88' width='16' height='5' rx='2.5' transform='rotate(-20 30 90)'/%3E%3Ccircle cx='21' cy='88' r='3'/%3E%3Ccircle cx='23' cy='94' r='3'/%3E%3Ccircle cx='37' cy='84' r='3'/%3E%3Ccircle cx='39' cy='90' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Warm Ivory Chat Room Wallpaper with Paw, Heart, Star & Bone Ornaments */
+    .af-chat-wallpaper {
+        background-color: #FFFDF8;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23b68d4c' fill-opacity='0.06'%3E%3Ccircle cx='26' cy='24' r='3'/%3E%3Ccircle cx='35' cy='20' r='3'/%3E%3Ccircle cx='44' cy='24' r='3'/%3E%3Cpath d='M35 28c-4.8 0-8.2 3.4-8.2 7.2 0 3 3.4 4.6 8.2 5.8 4.8-1.2 8.2-2.8 8.2-5.8 0-3.8-3.4-7.2-8.2-7.2z'/%3E%3Cpath d='M104 28l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7z'/%3E%3Cpath d='M98 95c-1.8-2-4.8-2-6.5 0-.8.9-.8 2.2 0 3.1l6.5 6.4 6.5-6.4c.8-.9.8-2.2 0-3.1-1.7-2-4.7-2-6.5 0z'/%3E%3Crect x='24' y='100' width='16' height='4.5' rx='2.2' transform='rotate(-18 32 102)'/%3E%3Ccircle cx='23' cy='99' r='2.6'/%3E%3Ccircle cx='25' cy='105' r='2.6'/%3E%3Ccircle cx='39' cy='95' r='2.6'/%3E%3Ccircle cx='41' cy='101' r='2.6'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .af-chat-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+    .af-chat-scroll::-webkit-scrollbar-track {
+        background: rgba(205, 181, 143, 0.15);
+        border-radius: 9999px;
+    }
+    .af-chat-scroll::-webkit-scrollbar-thumb {
+        background: rgba(139, 94, 60, 0.35);
+        border-radius: 9999px;
+    }
+    .af-chat-scroll::-webkit-scrollbar-thumb:hover {
+        background: rgba(25, 48, 39, 0.55);
+    }
+
+    /* Playful, joyful Member background motif (soft blush cream with deep pink, gold, sky & lavender paw/heart/star accents) */
+    .af-member-pattern {
+        background-color: #fdf6f8;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill-opacity='0.075'%3E%3Cg fill='%239d174d'%3E%3Ccircle cx='24' cy='24' r='3.5'/%3E%3Ccircle cx='34' cy='19' r='3.5'/%3E%3Ccircle cx='44' cy='24' r='3.5'/%3E%3Cpath d='M34 28c-5.2 0-9 3.8-9 8 0 3.2 3.2 5.2 9 6.6 5.8-1.4 9-3.4 9-6.6 0-4.2-3.8-8-9-8z'/%3E%3C/g%3E%3Cg fill='%238b5cf6'%3E%3Crect x='92' y='26' width='16' height='5' rx='2.5' transform='rotate(-20 100 28)'/%3E%3Ccircle cx='91' cy='26' r='3'/%3E%3Ccircle cx='93' cy='32' r='3'/%3E%3Ccircle cx='107' cy='22' r='3'/%3E%3Ccircle cx='109' cy='28' r='3'/%3E%3C/g%3E%3Cg fill='%23e11d48'%3E%3Cpath d='M32 98c-1.8-2-4.8-2-6.5 0-.8.9-.8 2.2 0 3.1l6.5 6.4 6.5-6.4c.8-.9.8-2.2 0-3.1-1.7-2-4.7-2-6.5 0z'/%3E%3C/g%3E%3Cg fill='%23d4a147'%3E%3Cpath d='M104 92l2.3 4.6 5 .7-3.6 3.5.9 5-4.6-2.4-4.6 2.4.9-5-3.6-3.5 5-.7z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .af-playful-card {
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .af-playful-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 32px -10px rgba(99, 27, 55, 0.16), 0 0 0 1px rgba(243, 200, 123, 0.45);
+    }
+
+    .af-wiggle-hover:hover {
+        animation: afWiggle 0.55s ease-in-out;
+    }
+
+    .af-float-slow {
+        animation: afFloatSlow 4.2s ease-in-out infinite;
+    }
+
+    .af-bounce-gentle {
+        animation: afBounceGentle 3.2s ease-in-out infinite;
+    }
+
+    .af-heartbeat {
+        animation: afHeartBeat 2.2s ease-in-out infinite;
+    }
+
+    .af-twinkle {
+        animation: afSparkleTwinkle 2.8s ease-in-out infinite;
+    }
+}
+
+@keyframes afShimmerSweep {
+    0% { transform: translateX(-120%); }
+    45%, 100% { transform: translateX(120%); }
+}
+
+@keyframes afFloatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes afBounceGentle {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-4px) scale(1.03); }
+}
+
+@keyframes afWiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-7deg) scale(1.06); }
+    75% { transform: rotate(7deg) scale(1.06); }
+}
+
+@keyframes afHeartBeat {
+    0%, 100% { transform: scale(1); }
+    18% { transform: scale(1.14); }
+    32% { transform: scale(0.98); }
+    48% { transform: scale(1.1); }
+    64% { transform: scale(1); }
+}
+
+@keyframes afSparkleTwinkle {
+    0%, 100% { opacity: 0.45; transform: scale(0.92) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.12) rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .af-shimmer-card::after,
+    .af-float-slow,
+    .af-bounce-gentle,
+    .af-heartbeat,
+    .af-twinkle,
+    .af-wiggle-hover:hover {
+        animation: none !important;
+    }
+    .af-shimmer-card::after {
+        display: none !important;
+    }
+}
