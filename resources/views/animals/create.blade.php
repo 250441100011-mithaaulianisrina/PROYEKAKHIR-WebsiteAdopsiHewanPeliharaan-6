@@ -39,7 +39,9 @@
             primaryIndex: 0,
             isSubmitting: false,
             selectedFiles: [],
-            photoPreviews: [],
+            photoConsent: false,
+            photoValidationMessage: '',
+
             adoptionRequirements: @js(old('adoption_requirements', '')),
             requirementPresets: [
                 'Wajib dipelihara di dalam rumah (indoor) dan lingkungan aman.',
@@ -105,6 +107,18 @@
                         $dispatch('show-toast', { message: `Ukuran ${file.name} melebihi 2 MB.`, type: 'warning' });
                         continue;
                     }
+
+                    const duplicate = this.selectedFiles.some((selected) =>
+                        selected.name === file.name
+                        && selected.size === file.size
+                        && selected.lastModified === file.lastModified
+                    );
+
+                    if (duplicate) {
+                        $dispatch('show-toast', { message: `Foto ${file.name} sudah dipilih. Pilih foto yang berbeda dan bervariasi.`, type: 'warning' });
+                        continue;
+                    }
+
                     this.selectedFiles.push(file);
                     const idx = this.selectedFiles.length - 1;
                     const reader = new FileReader();
@@ -131,6 +145,32 @@
                     this.primaryIndex = Math.max(0, this.primaryIndex - 1);
                 }
                 this.syncFileInput();
+            },
+
+            get photoReady() {
+                return this.selectedFiles.length >= 3
+                    && this.selectedFiles.length <= 6
+                    && this.photoConsent;
+            },
+
+            submitForm(event) {
+                if (this.selectedFiles.length < 3) {
+                    event.preventEvent?.();
+                    event.preventDefault();
+                    this.photoValidationMessage = 'Unggah minimal 3 foto hewan yang berbeda sebelum mengirim pengumuman.';
+                    $dispatch('show-toast', { message: this.photoValidationMessage, type: 'error' });
+                    return;
+                }
+
+                if (!this.photoConsent) {
+                    event.preventDefault();
+                    this.photoValidationMessage = 'Centang persetujuan bahwa semua foto menampilkan hewan yang sama dan sesuai data yang dimasukkan.';
+                    $dispatch('show-toast', { message: this.photoValidationMessage, type: 'error' });
+                    return;
+                }
+
+                this.photoValidationMessage = '';
+                this.isSubmitting = true;
             }
         }"
         x-init="
@@ -158,7 +198,7 @@
             action="{{ route('member.animals.store') }}"
             method="POST"
             enctype="multipart/form-data"
-            @submit="isSubmitting = true"
+            @submit="submitForm($event)"
             class="space-y-6"
         >
             @csrf
@@ -520,6 +560,23 @@
                         <p class="text-xs text-rose-600 mt-2 font-semibold">{{ $message }}</p>
                     @enderror
 
+                    <label class="flex items-start gap-3 p-4 rounded-xl border transition"
+                           :class="photoConsent ? 'border-emerald-300 bg-emerald-50' : 'border-[#e6d5da] bg-[#faf8f5]'">
+                        <input type="checkbox"
+                               name="photo_consent"
+                               value="1"
+                               x-model="photoConsent"
+                               class="mt-0.5 rounded border-gray-300 text-[#631b37] focus:ring-[#631b37]">
+                        <span class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                            <strong class="text-[#4a1428]">Saya menyatakan bahwa:</strong>
+                            semua foto menampilkan hewan yang sama dengan data yang dimasukkan, bukan foto hasil unduhan atau milik hewan lain, dan setiap foto merupakan sudut atau tampilan yang berbeda.
+                        </span>
+                    </label>
+
+                    <p x-show="photoValidationMessage" x-cloak class="text-xs font-bold text-rose-700">
+                        <span x-text="photoValidationMessage"></span>
+                    </p>
+
                     {{-- LIVE PREVIEWS GRID --}}
                     <div x-show="photoPreviews.length > 0" class="mt-4 space-y-3" x-transition>
                         <div class="flex items-center justify-between text-xs font-semibold text-gray-700">
@@ -787,7 +844,7 @@
 
                 <button
                     type="submit"
-                    :disabled="isSubmitting"
+                    :disabled="isSubmitting || !photoReady"
                     class="inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-[#631b37] to-[#9d174d] text-white rounded-xl text-sm font-bold hover:opacity-95 shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                     <span x-show="!isSubmitting">🐾 Kirim Pengumuman untuk Diperiksa</span>

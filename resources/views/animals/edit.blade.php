@@ -39,6 +39,7 @@
             isSubmitting: false,
             selectedFiles: [],
             photoPreviews: [],
+            photoConsent: false,
             adoptionRequirements: @js(old('adoption_requirements', $announcement->adoption_requirements)),
             requirementPresets: [
                 'Wajib dipelihara di dalam rumah (indoor) dan lingkungan aman.',
@@ -83,6 +84,18 @@
                         $dispatch('show-toast', { message: `Ukuran ${file.name} melebihi 2 MB.`, type: 'warning' });
                         continue;
                     }
+
+                    const duplicate = this.selectedFiles.some((selected) =>
+                        selected.name === file.name
+                        && selected.size === file.size
+                        && selected.lastModified === file.lastModified
+                    );
+
+                    if (duplicate) {
+                        $dispatch('show-toast', { message: `Foto ${file.name} sudah dipilih. Pilih foto yang berbeda.`, type: 'warning' });
+                        continue;
+                    }
+
                     this.selectedFiles.push(file);
                     const reader = new FileReader();
                     reader.onload = (e) => {
@@ -97,6 +110,25 @@
                 this.selectedFiles.splice(index, 1);
                 this.photoPreviews.splice(index, 1);
                 this.syncFileInput();
+            },
+            photoValidationMessage: '',
+            submitPhotoValidation(event) {
+                if (this.selectedFiles.length > 0 && this.selectedFiles.length < 3) {
+                    event.preventDefault();
+                    this.photoValidationMessage = 'Jika mengganti foto, unggah minimal 3 foto pengganti yang berbeda.';
+                    $dispatch('show-toast', { message: this.photoValidationMessage, type: 'error' });
+                    return;
+                }
+
+                if (this.selectedFiles.length > 0 && !this.photoConsent) {
+                    event.preventDefault();
+                    this.photoValidationMessage = 'Centang persetujuan bahwa semua foto pengganti menampilkan hewan yang sama dan bervariasi.';
+                    $dispatch('show-toast', { message: this.photoValidationMessage, type: 'error' });
+                    return;
+                }
+
+                this.photoValidationMessage = '';
+                this.isSubmitting = true;
             }
         }"
         class="py-4 space-y-6 max-w-4xl mx-auto"
@@ -132,7 +164,7 @@
             action="{{ route('member.animals.update', $animal) }}"
             method="POST"
             enctype="multipart/form-data"
-            @submit="isSubmitting = true"
+            @submit="submitPhotoValidation($event)"
             class="space-y-6"
         >
             @csrf
@@ -374,6 +406,18 @@
                         </div>
                     </template>
                 </div>
+
+                <div x-show="selectedFiles.length > 0" class="space-y-3">
+                    <label class="flex items-start gap-3 p-4 rounded-xl border transition"
+                           :class="photoConsent ? 'border-emerald-300 bg-emerald-50' : 'border-[#e6d5da] bg-[#faf8f5]'">
+                        <input type="checkbox" name="photo_consent" value="1" x-model="photoConsent"
+                               class="mt-0.5 rounded border-gray-300 text-[#631b37] focus:ring-[#631b37]">
+                        <span class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                            <strong class="text-[#4a1428]">Saya menyatakan bahwa:</strong>
+                            semua foto pengganti menampilkan hewan yang sama, tidak ada foto berulang, dan setiap foto merupakan sudut atau tampilan yang berbeda.
+                        </span>
+                    </label>
+                </div>
             </section>
 
             {{-- 4. PENGUMUMAN ADOPSI --}}
@@ -544,7 +588,7 @@
 
                 <button
                     type="submit"
-                    :disabled="isSubmitting"
+                    :disabled="isSubmitting || (selectedFiles.length > 0 && (selectedFiles.length < 3 || !photoConsent))"
                     class="inline-flex items-center justify-center px-8 py-3 bg-orange-600 text-white rounded-xl text-sm font-bold hover:bg-orange-700 shadow-md transition disabled:opacity-60"
                 >
                     <span x-show="!isSubmitting">📤 Kirim Ulang Perbaikan ke Petugas</span>

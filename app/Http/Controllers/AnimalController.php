@@ -9,6 +9,7 @@ use App\Models\AnimalCategory;
 use App\Models\AdoptionAnnouncement;
 use App\Models\AnimalTypeRequest;
 use App\Models\ActivityLog;
+use App\Support\AnimalPhotoValidator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -114,6 +115,7 @@ class AnimalController extends Controller
                 'mimes:jpg,jpeg,png,webp',
                 'max:2048', // maks 2 MB sesuai PDF
             ],
+            'photo_consent' => ['required', 'accepted'],
             'primary_photo_index' => ['nullable', 'integer', 'min:0', 'max:5'],
 
             'title' => ['required', 'string', 'max:255'],
@@ -131,6 +133,10 @@ class AnimalController extends Controller
 
             'expires_at' => ['required', 'date', 'after:today'],
         ], $this->animalValidationMessages());
+
+        if ($request->hasFile('photos')) {
+            AnimalPhotoValidator::validateUniqueFiles($request->file('photos'));
+        }
 
         $selectedType = AnimalType::with('animalCategory')
             ->findOrFail($validated['animal_type_id']);
@@ -343,6 +349,10 @@ class AnimalController extends Controller
                 'mimes:jpg,jpeg,png,webp',
                 'max:2048',
             ],
+            'photo_consent' => [
+                Rule::requiredIf($request->hasFile('photos')),
+                'accepted',
+            ],
 
             'title' => ['required', 'string', 'max:255'],
             'story' => ['required', 'string', 'max:5000'],
@@ -359,6 +369,10 @@ class AnimalController extends Controller
 
             'expires_at' => ['required', 'date', 'after:today'],
         ], $this->animalValidationMessages());
+
+        if ($request->hasFile('photos')) {
+            AnimalPhotoValidator::validateUniqueFiles($request->file('photos'));
+        }
 
         if (!$this->hasFormChanges([
             [$animal->animal_type_id, $validated['animal_type_id']],
@@ -585,6 +599,8 @@ class AnimalController extends Controller
             'photos.*.image' => 'File yang diunggah harus berupa gambar.',
             'photos.*.mimes' => 'Format foto yang didukung: JPG, JPEG, PNG, atau WebP.',
             'photos.*.max' => 'Ukuran setiap foto maksimal 2 MB.',
+            'photo_consent.required' => 'Anda harus menyatakan bahwa foto menampilkan hewan yang sama dan tidak ada foto yang sama berulang.',
+            'photo_consent.accepted' => 'Persetujuan ketentuan foto wajib dicentang sebelum pengumuman dikirim.',
             'title.required' => 'Judul pengumuman adopsi wajib diisi.',
             'title.max' => 'Judul pengumuman adopsi maksimal 255 karakter.',
             'story.required' => 'Cerita atau latar belakang hewan wajib diisi.',
