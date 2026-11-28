@@ -39,6 +39,32 @@
             isSubmitting: false,
             selectedFiles: [],
             photoPreviews: [],
+            adoptionRequirements: @js(old('adoption_requirements', $announcement->adoption_requirements)),
+            requirementPresets: [
+                'Wajib dipelihara di dalam rumah (indoor) dan lingkungan aman.',
+                'Bersedia memberikan update foto/kabar kondisi hewan secara berkala.',
+                'Berkomitmen menjaga kesehatan, pakan layak, serta vaksinasi/sterilisasi sesuai anjuran dokter hewan.',
+                'Hewan tidak untuk diperjualbelikan, dieksploitasi, atau dipindahtangankan tanpa persetujuan.',
+                'Mendapat izin penuh dari seluruh anggota keluarga atau pemilik tempat tinggal.',
+                'Berdomisili di area sekitar / bersedia melakukan serah terima langsung.'
+            ],
+            hasRequirementPreset(text) {
+                return (this.adoptionRequirements || '').includes(text);
+            },
+            toggleRequirementPreset(text) {
+                const line = '- ' + text;
+                const lines = (this.adoptionRequirements || '')
+                    .split(/\r?\n/)
+                    .map(l => l.trim())
+                    .filter(Boolean);
+                const idx = lines.findIndex(l => l === line || l === text);
+                if (idx !== -1) {
+                    lines.splice(idx, 1);
+                } else {
+                    lines.push(line);
+                }
+                this.adoptionRequirements = lines.join('\n');
+            },
             syncFileInput() {
                 const dt = new DataTransfer();
                 this.selectedFiles.forEach(file => dt.items.add(file));
@@ -416,17 +442,48 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label for="adoption_requirements" class="block text-sm font-semibold text-gray-800 mb-1.5">
-                            Persyaratan Adopsi <span class="text-rose-600">*</span>
-                        </label>
-                        <textarea
-                            name="adoption_requirements"
-                            id="adoption_requirements"
-                            rows="2"
-                            required
-                            class="w-full rounded-xl border-gray-300 focus:border-[#9d174d] focus:ring-[#9d174d] text-sm shadow-sm"
-                        >{{ old('adoption_requirements', $announcement->adoption_requirements) }}</textarea>
+                    <div class="rounded-2xl border border-[#e6d5da] bg-[#fdf7f9] p-4 sm:p-5 space-y-4">
+                        <div>
+                            <h4 class="text-sm font-bold text-[#4a1428]">Ketentuan dan Syarat Adopter</h4>
+                            <p class="text-xs text-gray-600 mt-0.5">
+                                Adopter wajib berusia minimal 17 tahun, tidak memperjualbelikan hewan, memiliki izin lingkungan tempat tinggal, dan bersedia mengikuti verifikasi &amp; pemantauan pasca-adopsi.
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-semibold text-[#631b37] mb-2">
+                                Pilih cepat syarat adopter (opsional):
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <template x-for="(preset, pIdx) in requirementPresets" :key="pIdx">
+                                    <button
+                                        type="button"
+                                        @click="toggleRequirementPreset(preset)"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition"
+                                        :class="hasRequirementPreset(preset)
+                                            ? 'bg-[#631b37] text-[#f3c87b] border-[#631b37] shadow-xs'
+                                            : 'bg-white text-gray-700 border-gray-300 hover:border-[#631b37] hover:text-[#631b37]'"
+                                    >
+                                        <span x-text="hasRequirementPreset(preset) ? '✓' : '+'"></span>
+                                        <span x-text="preset"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="adoption_requirements" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                                Ketentuan dan Syarat Calon Adopter <span class="text-rose-600">*</span>
+                            </label>
+                            <textarea
+                                name="adoption_requirements"
+                                id="adoption_requirements"
+                                rows="3"
+                                required
+                                x-model="adoptionRequirements"
+                                class="w-full rounded-xl border-gray-300 bg-white focus:border-[#9d174d] focus:ring-[#9d174d] text-sm shadow-sm"
+                            ></textarea>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">

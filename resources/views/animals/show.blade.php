@@ -211,8 +211,8 @@
                                 <span class="text-gray-700">{{ $announcement->adoption_reason }}</span>
                             </div>
                             <div>
-                                <span class="text-gray-400 block text-xs">Persyaratan Calon Adopter:</span>
-                                <span class="text-gray-700">{{ $announcement->adoption_requirements }}</span>
+                                <span class="text-gray-400 block text-xs">Ketentuan &amp; Syarat Calon Adopter:</span>
+                                <span class="text-gray-700 whitespace-pre-line">{{ $announcement->adoption_requirements }}</span>
                             </div>
                             <div class="grid grid-cols-2 gap-3 pt-2">
                                 <div>

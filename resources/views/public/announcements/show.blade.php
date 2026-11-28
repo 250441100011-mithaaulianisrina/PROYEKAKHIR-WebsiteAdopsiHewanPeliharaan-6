@@ -55,14 +55,16 @@
 
     $vaccinationLabel = match ($animal?->vaccination_status) {
         'complete' => 'Sudah Vaksin Lengkap',
-        'partial' => 'Vaksin Sebagian',
+        'incomplete', 'partial' => 'Belum / Vaksin Sebagian',
         'not_vaccinated' => 'Belum Vaksin',
+        'unknown' => 'Belum Diketahui',
         default => $animal?->vaccination_status ?: 'Belum diinformasikan',
     };
 
     $sterilizationLabel = match ($animal?->sterilization_status) {
         'sterilized' => 'Sudah Steril',
         'not_sterilized' => 'Belum Steril',
+        'unknown' => 'Belum Diketahui',
         default => $animal?->sterilization_status ?: 'Belum diinformasikan',
     };
 
@@ -301,13 +303,13 @@
                     <p class="af-info-prose">{{ $announcement->adoption_reason ?: 'Belum ada informasi alasan adopsi.' }}</p>
                 </div>
 
-                {{-- 5. PERSYARATAN ADOPSI (DUSTY BLUE) --}}
+                {{-- 5. KETENTUAN & SYARAT ADOPTER (DUSTY BLUE) --}}
                 <div class="af-info-card af-card-blue">
                     <div class="af-info-card-head">
                         <span class="af-info-icon"><x-lucide-icon name="clipboard-check" size="18" /></span>
-                        <h2>Persyaratan Adopsi</h2>
+                        <h2>Ketentuan &amp; Syarat Adopter</h2>
                     </div>
-                    <p class="af-info-prose">{{ $announcement->adoption_requirements ?: 'Silakan ikuti prosedur pemeriksaan calon adopter bersama petugas AnimalFriends.' }}</p>
+                    <p class="af-info-prose" style="white-space: pre-line;">{{ $announcement->adoption_requirements ?: 'Silakan ikuti prosedur pemeriksaan calon adopter bersama petugas AnimalFriends.' }}</p>
                 </div>
 
                 {{-- 6. INFORMASI PENGUNGGAH (MUTED TERRACOTTA) --}}

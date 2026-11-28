@@ -40,6 +40,35 @@
             isSubmitting: false,
             selectedFiles: [],
             photoPreviews: [],
+            adoptionRequirements: @js(old('adoption_requirements', '')),
+            requirementPresets: [
+                'Wajib dipelihara di dalam rumah (indoor) dan lingkungan aman.',
+                'Bersedia memberikan update foto/kabar kondisi hewan secara berkala.',
+                'Berkomitmen menjaga kesehatan, pakan layak, serta vaksinasi/sterilisasi sesuai anjuran dokter hewan.',
+                'Hewan tidak untuk diperjualbelikan, dieksploitasi, atau dipindahtangankan tanpa persetujuan.',
+                'Mendapat izin penuh dari seluruh anggota keluarga atau pemilik tempat tinggal.',
+                'Berdomisili di area sekitar / bersedia melakukan serah terima langsung.'
+            ],
+
+            hasRequirementPreset(text) {
+                return (this.adoptionRequirements || '').includes(text);
+            },
+
+            toggleRequirementPreset(text) {
+                const line = '- ' + text;
+                const lines = (this.adoptionRequirements || '')
+                    .split(/\r?\n/)
+                    .map(l => l.trim())
+                    .filter(Boolean);
+
+                const idx = lines.findIndex(l => l === line || l === text);
+                if (idx !== -1) {
+                    lines.splice(idx, 1);
+                } else {
+                    lines.push(line);
+                }
+                this.adoptionRequirements = lines.join('\n');
+            },
 
             get filteredTypes() {
                 if (!this.selectedCategoryId) return [];
@@ -615,22 +644,77 @@
                         </div>
                     </div>
 
-                    {{-- Persyaratan untuk Calon Adopter --}}
-                    <div>
-                        <label for="adoption_requirements" class="block text-sm font-semibold text-gray-800 mb-1.5">
-                            Persyaratan Khusus untuk Calon Adopter <span class="text-rose-600">*</span>
-                        </label>
-                        <textarea
-                            name="adoption_requirements"
-                            id="adoption_requirements"
-                            rows="2"
-                            required
-                            placeholder="Contoh: Bersedia menjaga di dalam rumah, siap memberikan update kabar berkala, berkomitmen tidak menjual kembali..."
-                            class="w-full rounded-xl border-gray-300 focus:border-[#9d174d] focus:ring-[#9d174d] text-sm shadow-sm"
-                        >{{ old('adoption_requirements') }}</textarea>
-                        @error('adoption_requirements')
-                            <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                        @enderror
+                    {{-- Ketentuan dan Syarat Adopter --}}
+                    <div class="rounded-2xl border border-[#e6d5da] bg-[#fdf7f9] p-4 sm:p-5 space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-[#631b37] text-[#f3c87b] flex items-center justify-center shrink-0 mt-0.5">
+                                <x-lucide-icon name="clipboard-check" size="16" />
+                            </span>
+                            <div>
+                                <h3 class="text-sm font-bold text-[#4a1428]">Ketentuan dan Syarat Adopter</h3>
+                                <p class="text-xs text-gray-600 mt-0.5 leading-relaxed">
+                                    Setiap calon adopter di platform AnimalFriends wajib memenuhi ketentuan umum berikut, ditambah syarat khusus yang kamu tentukan di bawah ini:
+                                </p>
+                            </div>
+                        </div>
+
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-700 bg-white/85 rounded-xl p-3.5 border border-[#eedbe1]">
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-700 font-bold">✓</span>
+                                <span>Berusia minimal 17 tahun dan menyertakan data kontak &amp; domisili yang valid.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-700 font-bold">✓</span>
+                                <span>Proses adopsi bersifat gratis (dilarang keras memperjualbelikan hewan).</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-700 font-bold">✓</span>
+                                <span>Lingkungan tempat tinggal aman serta mendapat izin keluarga/pemilik hunian.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-700 font-bold">✓</span>
+                                <span>Bersedia mengikuti verifikasi Petugas dan pemantauan kabar pasca-adopsi.</span>
+                            </li>
+                        </ul>
+
+                        <div>
+                            <p class="text-xs font-semibold text-[#631b37] mb-2">
+                                Pilih cepat syarat adopter untuk ditambahkan ke daftar (opsional):
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <template x-for="(preset, pIdx) in requirementPresets" :key="pIdx">
+                                    <button
+                                        type="button"
+                                        @click="toggleRequirementPreset(preset)"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition"
+                                        :class="hasRequirementPreset(preset)
+                                            ? 'bg-[#631b37] text-[#f3c87b] border-[#631b37] shadow-xs'
+                                            : 'bg-white text-gray-700 border-gray-300 hover:border-[#631b37] hover:text-[#631b37]'"
+                                    >
+                                        <span x-text="hasRequirementPreset(preset) ? '✓' : '+'"></span>
+                                        <span x-text="preset"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="adoption_requirements" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                                Ketentuan dan Syarat Khusus untuk Calon Adopter <span class="text-rose-600">*</span>
+                            </label>
+                            <textarea
+                                name="adoption_requirements"
+                                id="adoption_requirements"
+                                rows="3"
+                                required
+                                x-model="adoptionRequirements"
+                                placeholder="Tuliskan syarat dan ketentuan untuk calon adopter (bisa klik pilihan di atas atau ketik langsung)..."
+                                class="w-full rounded-xl border-gray-300 bg-white focus:border-[#9d174d] focus:ring-[#9d174d] text-sm shadow-sm"
+                            ></textarea>
+                            @error('adoption_requirements')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
                     </div>
 
                     {{-- Lokasi & Batas Waktu --}}
