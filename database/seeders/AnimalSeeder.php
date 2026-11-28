@@ -56,7 +56,11 @@ class AnimalSeeder extends Seeder
 
     public function run(): void
     {
-        $memberIds = User::role('Member')->orderBy('id')->pluck('id')->toArray();
+        $memberIds = User::role('Member')
+        ->where('is_active', true)
+        ->orderBy('id')
+        ->pluck('id')
+        ->toArray();
 
         if (empty($memberIds)) {
             $this->command->warn(
