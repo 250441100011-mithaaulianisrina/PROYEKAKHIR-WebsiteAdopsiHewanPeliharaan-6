@@ -208,7 +208,7 @@
                 <div class="rounded-2xl bg-[#fffdf9] border border-[#e6d5da] shadow-sm overflow-hidden">
                     <div class="aspect-video bg-rose-50 overflow-hidden">
                         @if ($photo)
-                            <img src="{{ asset('storage/' . $photo->photo_path) }}" alt="{{ $animal->name ?? 'Hewan' }}" class="w-full h-full object-cover">
+                            <img src="{{ $photo->photo_url }}" alt="{{ $animal->name ?? 'Hewan' }}" class="w-full h-full object-cover">
                         @endif
                     </div>
                     <div class="p-4 space-y-2">

@@ -90,7 +90,7 @@
                             <div class="flex items-start gap-4">
                                 <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-stone-100 flex-shrink-0 border border-stone-200">
                                     @if ($primaryPhoto)
-                                        <img src="{{ asset('storage/' . $primaryPhoto->photo_path) }}" alt="{{ $announcement->animal->name }}" class="w-full h-full object-cover">
+                                        <img src="{{ $primaryPhoto?->photo_url ?? asset('images/category-dog.jpg') }}" alt="{{ $announcement->animal->name }}" class="w-full h-full object-cover">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-xs text-stone-400">Tidak ada foto</div>
                                     @endif

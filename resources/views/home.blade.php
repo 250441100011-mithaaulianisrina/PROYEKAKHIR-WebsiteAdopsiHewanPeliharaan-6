@@ -305,11 +305,7 @@
                     @php
                         $animal = $announcement->animal;
                         $primaryPhoto = $animal?->photos->firstWhere('is_primary', true) ?? $animal?->photos->first();
-                        $photoSrc = $primaryPhoto
-                            ? (\Illuminate\Support\Str::startsWith($primaryPhoto->photo_path, ['http://', 'https://'])
-                                ? $primaryPhoto->photo_path
-                                : asset('storage/' . ltrim($primaryPhoto->photo_path, '/')))
-                            : null;
+                        $photoSrc = $primaryPhoto?->photo_url;
                         $urgencyLabel = match ($announcement->urgency_level) {
                             'urgent' => 'Mendesak',
                             'very_urgent' => 'Sangat Mendesak',
@@ -722,9 +718,7 @@
                             'images/adoption-guide.jpg',
                             'images/category-dog.jpg',
                         ];
-                        $thumbSrc = $article->thumbnail_path
-                            ? asset('storage/' . $article->thumbnail_path)
-                            : asset($fallbackImages[$idx % count($fallbackImages)]);
+                        $thumbSrc = $article->thumbnail_url;
                     @endphp
                     <article class="education-card af-home-edu-card af-edu-theme-{{ ($idx % 3) + 1 }}">
                         <div class="af-home-edu-thumb">

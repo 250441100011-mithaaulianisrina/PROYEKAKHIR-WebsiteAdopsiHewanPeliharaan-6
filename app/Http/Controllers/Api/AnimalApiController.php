@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\MediaUrl;
 use App\Http\Controllers\Controller;
 use App\Models\AdoptionAnnouncement;
 use App\Models\AnimalCategory;
@@ -85,10 +86,8 @@ class AnimalApiController extends Controller
                     'vaccination_status' => $item->animal->vaccination_status,
                     'sterilization_status' => $item->animal->sterilization_status,
                     'health_condition' => $item->animal->health_condition,
-                    'primary_photo' => $item->animal->photos->firstWhere('is_primary', true)?->photo_path
-                        ? asset('storage/' . $item->animal->photos->firstWhere('is_primary', true)->photo_path)
-                        : null,
-                    'photos' => $item->animal->photos->map(fn ($p) => asset('storage/' . $p->photo_path)),
+                    'primary_photo' => $item->animal->photos->firstWhere('is_primary', true)?->photo_url,
+                    'photos' => $item->animal->photos->map(fn ($p) => $p->photo_url),
                 ],
             ]),
         ]);
@@ -144,7 +143,7 @@ class AnimalApiController extends Controller
                     'special_needs' => $item->animal->special_needs,
                     'description' => $item->animal->description,
                     'photos' => $item->animal->photos->map(fn ($p) => [
-                        'url' => asset('storage/' . $p->photo_path),
+                        'url' => $p->photo_url,
                         'is_primary' => (bool)$p->is_primary,
                     ]),
                 ],

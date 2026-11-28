@@ -256,7 +256,7 @@
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-12 h-12 rounded-xl overflow-hidden bg-rose-50 border border-[#e6d5da] shrink-0 flex items-center justify-center">
                                     @if ($photo)
-                                        <img src="{{ asset('storage/' . $photo->photo_path) }}" alt="{{ $animal->name ?? 'Hewan' }}" class="w-full h-full object-cover">
+                                        <img src="{{ $photo?->photo_url }}" alt="{{ $animal->name }}" class="w-full h-full object-cover">
                                     @else
                                         <x-lucide-icon name="paw-print" size="20" class="text-[#862b4e]" />
                                     @endif
@@ -359,7 +359,7 @@
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-12 h-12 rounded-xl overflow-hidden bg-sky-50 border border-[#e6d5da] shrink-0 flex items-center justify-center">
                                     @if ($photo)
-                                        <img src="{{ asset('storage/' . $photo->photo_path) }}" alt="{{ $animal->name }}" class="w-full h-full object-cover">
+                                        <img src="{{ $photo->photo_url }}" alt="{{ $animal->name }}" class="w-full h-full object-cover">
                                     @else
                                         <x-lucide-icon name="paw-print" size="20" class="text-[#0369a1]" />
                                     @endif
@@ -413,7 +413,7 @@
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-12 h-12 rounded-xl overflow-hidden bg-rose-50 border border-[#e6d5da] shrink-0 flex items-center justify-center">
                                     @if ($recPhoto)
-                                        <img src="{{ asset('storage/' . $recPhoto->photo_path) }}" alt="{{ $recAnimal->name ?? 'Hewan' }}" class="w-full h-full object-cover">
+                                        <img src="{{ $recPhoto?->photo_url ?? asset('images/category-dog.jpg') }}" alt="{{ $recAnimal->name ?? 'Hewan' }}" class="w-full h-full object-cover">
                                     @else
                                         <x-lucide-icon name="paw-print" size="20" class="text-[#9d174d]" />
                                     @endif

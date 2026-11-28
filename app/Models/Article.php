@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -50,9 +51,6 @@ class Article extends Model
 
     public function getThumbnailUrlAttribute(): string
     {
-        if ($this->thumbnail_path && file_exists(public_path('storage/' . $this->thumbnail_path))) {
-            return asset('storage/' . $this->thumbnail_path);
-        }
-        return asset('images/default-article.jpg');
+        return MediaUrl::article($this->thumbnail_path);
     }
 }

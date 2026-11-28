@@ -71,9 +71,9 @@
 
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                             @forelse ($announcement->animal->photos as $photo)
-                                <a href="{{ asset('storage/' . $photo->photo_path) }}" target="_blank"
+                                <a href="{{ $photo->photo_url }}" target="_blank"
                                    class="group relative aspect-square rounded-xl overflow-hidden bg-stone-100 border border-stone-200 block">
-                                    <img src="{{ asset('storage/' . $photo->photo_path) }}" alt="{{ $announcement->animal->name }}"
+                                    <img src="{{ $photo->photo_url }}" alt="{{ $announcement->animal->name }}"
                                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                                     @if ($photo->is_primary)
                                         <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1b4d3e] text-white shadow">

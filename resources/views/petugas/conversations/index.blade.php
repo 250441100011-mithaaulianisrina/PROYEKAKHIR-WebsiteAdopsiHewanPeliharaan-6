@@ -51,7 +51,7 @@
                     <div class="flex items-start gap-4 min-w-0">
                         <div class="w-14 h-14 rounded-2xl overflow-hidden border-2 {{ $hasUnread ? 'border-sky-400' : 'border-[#CDB58F]' }} shrink-0 bg-[#F0E2C7]">
                             @if ($primaryPhoto)
-                                <img src="{{ asset('storage/' . $primaryPhoto->photo_path) }}" alt="{{ $animal->name ?? 'Satwa' }}" class="w-full h-full object-cover">
+                                <img src="{{ $primaryPhoto?->photo_url ?? asset('images/category-dog.jpg') }}" alt="{{ $animal->name ?? 'Satwa' }}" class="w-full h-full object-cover">
                             @else
                                 <div class="w-full h-full flex items-center justify-center text-[#1d3b72]">
                                     <x-lucide-icon name="paw-print" size="22" />

@@ -54,9 +54,7 @@
     <div class="catalog-card-image">
         @if ($primaryPhoto)
             <img
-                src="{{ \Illuminate\Support\Str::startsWith($primaryPhoto->photo_path, ['http://', 'https://'])
-                    ? $primaryPhoto->photo_path
-                    : asset('storage/' . ltrim($primaryPhoto->photo_path, '/')) }}"
+                src="{{ $primaryPhoto?->photo_url ?? asset('images/category-dog.jpg') }}"
                 alt="{{ $animal?->name ?? 'Hewan adopsi' }}"
                 loading="lazy"
             >

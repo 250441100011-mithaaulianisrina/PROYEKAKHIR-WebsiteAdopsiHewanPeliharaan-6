@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -44,9 +45,6 @@ class Partner extends Model
 
     public function getLogoUrlAttribute(): string
     {
-        if ($this->logo_path && file_exists(public_path('storage/' . $this->logo_path))) {
-            return asset('storage/' . $this->logo_path);
-        }
-        return asset('images/default-shelter.png');
+        return MediaUrl::partner($this->logo_path);
     }
 }

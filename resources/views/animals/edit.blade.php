@@ -331,7 +331,7 @@
 
                 <div class="flex items-center gap-3 overflow-x-auto pb-2">
                     @foreach ($animal->photos as $p)
-                        <img src="{{ asset('storage/' . $p->photo_path) }}" class="w-20 h-20 rounded-xl object-cover border border-gray-200">
+                        <img src="{{ $p->photo_url }}" alt="Foto {{ $animal->name }}" class="w-20 h-20 rounded-xl object-cover border border-gray-200">
                     @endforeach
                 </div>
 

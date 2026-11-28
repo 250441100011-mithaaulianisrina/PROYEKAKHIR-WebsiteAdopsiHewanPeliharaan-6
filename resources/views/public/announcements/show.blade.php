@@ -16,12 +16,7 @@
     $primaryPhoto = $photos->firstWhere('is_primary', true)
         ?? $photos->first();
 
-    $photoUrl = function ($path) {
-        if (!$path) return null;
-        return \Illuminate\Support\Str::startsWith($path, ['http://', 'https://'])
-            ? $path
-            : asset('storage/' . ltrim($path, '/'));
-    };
+    $photoUrl = fn ($path) => \App\Support\MediaUrl::animal($path);
 
     $age = $animal?->age_description;
 

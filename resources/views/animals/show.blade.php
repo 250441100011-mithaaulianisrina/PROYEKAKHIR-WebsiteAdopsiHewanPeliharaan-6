@@ -31,16 +31,14 @@
         $announcement = $animal->adoptionAnnouncements->first();
         $photos = $animal->photos->sortBy('sort_order')->values();
         $primaryPhoto = $photos->firstWhere('is_primary', true) ?? $photos->first();
+        $primaryPhotoUrl = $primaryPhoto?->photo_url;
+        $photoUrls = $photos->map(fn ($photo) => $photo->photo_url)->values();
     @endphp
 
     <div
         x-data="{
-            activePhoto: '{{ $primaryPhoto ? asset('storage/' . $primaryPhoto->photo_path) : '' }}',
-            photos: [
-                @foreach ($photos as $p)
-                    '{{ asset('storage/' . $p->photo_path) }}',
-                @endforeach
-            ]
+            activePhoto: @js($primaryPhotoUrl),
+            photos: @js($photoUrls)
         }"
         class="py-4 space-y-6 max-w-5xl mx-auto"
     >
@@ -132,7 +130,7 @@
                 @if ($photos->count() > 1)
                     <div class="flex items-center gap-2 overflow-x-auto pb-1">
                         @foreach ($photos as $idx => $photo)
-                            @php $pUrl = asset('storage/' . $photo->photo_path); @endphp
+                            @php $pUrl = $photo->photo_url; @endphp
                             <button
                                 type="button"
                                 @click="activePhoto = '{{ $pUrl }}'"

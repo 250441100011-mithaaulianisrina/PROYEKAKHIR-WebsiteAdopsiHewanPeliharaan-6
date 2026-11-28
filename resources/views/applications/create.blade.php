@@ -57,7 +57,7 @@
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
             <div class="w-24 h-24 rounded-2xl bg-gray-100 overflow-hidden shrink-0 border border-gray-200 shadow-inner">
                 @if ($primaryPhoto)
-                    <img src="{{ asset('storage/' . $primaryPhoto->photo_path) }}" alt="{{ $animal->name }}" class="w-full h-full object-cover">
+                    <img src="{{ $primaryPhoto?->photo_url ?? asset('images/category-dog.jpg') }}" alt="{{ $animal->name }}" class="w-full h-full object-cover">
                 @else
                     <div class="w-full h-full flex items-center justify-center text-3xl">🐾</div>
                 @endif

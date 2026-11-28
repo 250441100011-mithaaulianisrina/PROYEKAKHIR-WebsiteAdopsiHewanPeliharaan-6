@@ -114,7 +114,7 @@
                             <div class="flex items-start gap-4 min-w-0">
                                 <div class="w-20 h-20 rounded-2xl bg-gray-100 overflow-hidden shrink-0 border border-gray-200 shadow-inner">
                                     @if ($photo)
-                                        <img src="{{ asset('storage/' . $photo->photo_path) }}" alt="{{ $animal->name ?? 'Hewan' }}" class="w-full h-full object-cover">
+                                        <img src="{{ $photo?->photo_url ?? asset('images/category-dog.jpg') }}" alt="{{ $animal->name ?? 'Hewan' }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-[#631b37]">
                                             <x-cute-animal-svg name="paw-heart" size="34" />

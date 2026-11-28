@@ -121,7 +121,7 @@
                                         <div class="flex items-center gap-3">
                                             @if ($photo)
                                                 <img
-                                                    src="{{ asset('storage/' . $photo->photo_path) }}"
+                                                    src="{{ $photo->photo_url }}"
                                                     alt="{{ $animal->name }}"
                                                     class="w-12 h-12 rounded-xl object-cover shrink-0 border border-gray-200"
                                                 >

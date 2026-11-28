@@ -126,7 +126,7 @@
                 <div class="flex items-center gap-4">
                     <div class="w-16 h-16 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0 border border-stone-200">
                         @if ($primaryPhoto)
-                            <img src="{{ asset('storage/' . $primaryPhoto->photo_path) }}" alt="{{ $animal->name }}" class="w-full h-full object-cover">
+                            <img src="{{ $primaryPhoto->photo_url }}" alt="{{ $animal->name }}" class="w-full h-full object-cover">
                         @endif
                     </div>
                     <div>
