@@ -12,13 +12,14 @@ class SendH5DeadlineReminders extends Command
 {
     protected $signature = 'animals:send-h5-reminders';
 
-    protected $description = 'Mengirim notifikasi pengingat H-5 deadline adopsi (Asia/Jakarta) ke Super Admin, Petugas, dan Member pemilik';
+    protected $description = 'Mengirim notifikasi pengingat deadline adopsi setiap hari dari H-5 sampai H-0 (Asia/Jakarta) untuk pengumuman mendesak ke Super Admin, Petugas, dan Member pemilik';
 
     public function handle(): int
     {
         $announcements = AdoptionAnnouncement::with(['animal.user'])
             ->where('review_status', 'approved')
             ->where('publication_status', 'published')
+            ->whereIn('urgency_level', AdoptionAnnouncement::REMINDER_URGENCY_LEVELS)
             ->whereNotNull('expires_at')
             ->get();
 
@@ -28,6 +29,7 @@ class SendH5DeadlineReminders extends Command
         $sentCount = 0;
 
         foreach ($announcements as $announcement) {
+            /** @var AdoptionAnnouncement $announcement */
             if (!$announcement->needsH5NotificationWib()) {
                 continue;
             }

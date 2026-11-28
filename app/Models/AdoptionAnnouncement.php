@@ -18,6 +18,12 @@ class AdoptionAnnouncement extends Model
      */
     public const REMINDER_DAYS_BEFORE_DEADLINE = 5;
 
+    /**
+     * Tingkat urgensi yang mendapat pengingat deadline harian (H-5 s.d. H-0).
+     * Pengumuman dengan urgensi 'normal' tidak dikirimi pengingat.
+     */
+    public const REMINDER_URGENCY_LEVELS = ['urgent', 'very_urgent'];
+
     protected $fillable = [
         'animal_id',
         'title',
@@ -156,12 +162,20 @@ class AdoptionAnnouncement extends Model
     }
 
     /**
-     * Mengecek apakah pengumuman layak dikirimkan notifikasi H-5 (mencegah duplikasi,
-     * serta menghitung ulang jika deadline diperpanjang/diubah).
+     * Mengecek apakah pengumuman layak dikirimi notifikasi pengingat hari ini.
+     *
+     * Pengingat dikirim SETIAP HARI (WIB) sejak H-5 sampai H-0 sehingga label "H-N"
+     * pada notifikasi selalu sesuai dengan hari pengirimannya. Pengaman anti-duplikat:
+     * tidak dikirim lagi jika deadline masih sama DAN sudah diingatkan hari ini.
+     * Jika deadline diperpanjang/diubah, pengingat dihitung ulang dan boleh dikirim lagi.
      */
     public function needsH5NotificationWib(): bool
     {
         if ($this->review_status !== 'approved' || $this->publication_status !== 'published') {
+            return false;
+        }
+
+        if (!in_array($this->urgency_level, self::REMINDER_URGENCY_LEVELS, true)) {
             return false;
         }
 
@@ -182,7 +196,14 @@ class AdoptionAnnouncement extends Model
             return false;
         }
 
-        if ($this->h5_notified_deadline && $this->h5_notified_deadline->equalTo($deadlineWib)) {
+        $sameDeadline = $this->h5_notified_deadline
+            && $this->h5_notified_deadline->equalTo($deadlineWib);
+
+        $notifiedToday = $this->h5_notified_at
+            && $this->h5_notified_at->copy()->timezone('Asia/Jakarta')->toDateString()
+                === Carbon::now('Asia/Jakarta')->toDateString();
+
+        if ($sameDeadline && $notifiedToday) {
             return false;
         }
 
