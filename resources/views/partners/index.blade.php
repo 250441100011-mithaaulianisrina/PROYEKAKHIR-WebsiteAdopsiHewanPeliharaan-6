@@ -191,7 +191,7 @@
                         <div class="af-partner-card-top">
                             <div class="af-partner-logo-frame">
                                 @if ($partner->logo_path)
-                                    <img src="{{ asset('storage/' . $partner->logo_path) }}" alt="{{ $partner->name }}">
+                                    <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}">
                                 @else
                                     <x-lucide-icon :name="$typeLucide" size="26" />
                                 @endif

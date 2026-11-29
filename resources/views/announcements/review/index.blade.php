@@ -24,41 +24,49 @@
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     {{-- Tabs --}}
                     <div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-thin">
-                        <a href="{{ route('announcement-reviews.index', ['status' => 'pending', 'q' => $search]) }}"
+                        <a href="{{ route('announcement-reviews.index', array_filter(['status' => 'pending', 'q' => $search, 'urgency' => ($urgency ?? 'all') !== 'all' ? $urgency : null])) }}"
                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap {{ $status === 'pending' ? 'bg-[#0c1b3a] text-white shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                             <span>Menunggu</span>
                             <span class="px-2 py-0.5 rounded-full text-xs {{ $status === 'pending' ? 'bg-amber-400 text-stone-900 font-bold' : 'bg-stone-200 text-stone-700' }}">{{ $counts['pending'] }}</span>
                         </a>
 
-                        <a href="{{ route('announcement-reviews.index', ['status' => 'approved', 'q' => $search]) }}"
+                        <a href="{{ route('announcement-reviews.index', array_filter(['status' => 'approved', 'q' => $search, 'urgency' => ($urgency ?? 'all') !== 'all' ? $urgency : null])) }}"
                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap {{ $status === 'approved' ? 'bg-[#0c1b3a] text-white shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                             <span>Disetujui</span>
                             <span class="px-2 py-0.5 rounded-full text-xs {{ $status === 'approved' ? 'bg-emerald-400 text-stone-900 font-bold' : 'bg-stone-200 text-stone-700' }}">{{ $counts['approved'] }}</span>
                         </a>
 
-                        <a href="{{ route('announcement-reviews.index', ['status' => 'revision_requested', 'q' => $search]) }}"
+                        <a href="{{ route('announcement-reviews.index', array_filter(['status' => 'revision_requested', 'q' => $search, 'urgency' => ($urgency ?? 'all') !== 'all' ? $urgency : null])) }}"
                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap {{ $status === 'revision_requested' ? 'bg-[#0c1b3a] text-white shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                             <span>Perlu Revisi</span>
                             <span class="px-2 py-0.5 rounded-full text-xs {{ $status === 'revision_requested' ? 'bg-amber-400 text-stone-900 font-bold' : 'bg-stone-200 text-stone-700' }}">{{ $counts['revision_requested'] }}</span>
                         </a>
 
-                        <a href="{{ route('announcement-reviews.index', ['status' => 'rejected', 'q' => $search]) }}"
+                        <a href="{{ route('announcement-reviews.index', array_filter(['status' => 'rejected', 'q' => $search, 'urgency' => ($urgency ?? 'all') !== 'all' ? $urgency : null])) }}"
                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap {{ $status === 'rejected' ? 'bg-[#0c1b3a] text-white shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                             <span>Ditolak</span>
                             <span class="px-2 py-0.5 rounded-full text-xs {{ $status === 'rejected' ? 'bg-rose-400 text-stone-900 font-bold' : 'bg-stone-200 text-stone-700' }}">{{ $counts['rejected'] }}</span>
                         </a>
 
-                        <a href="{{ route('announcement-reviews.index', ['status' => 'all', 'q' => $search]) }}"
+                        <a href="{{ route('announcement-reviews.index', array_filter(['status' => 'all', 'q' => $search, 'urgency' => ($urgency ?? 'all') !== 'all' ? $urgency : null])) }}"
                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap {{ $status === 'all' ? 'bg-[#0c1b3a] text-white shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
                             <span>Semua</span>
                             <span class="px-2 py-0.5 rounded-full text-xs {{ $status === 'all' ? 'bg-stone-300 text-stone-900 font-bold' : 'bg-stone-200 text-stone-700' }}">{{ $counts['all'] }}</span>
                         </a>
                     </div>
 
-                    {{-- Search Form --}}
-                    <form action="{{ route('announcement-reviews.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-72">
+                    {{-- Search & Urgency Filter Form --}}
+                    <form action="{{ route('announcement-reviews.index') }}" method="GET" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
                         <input type="hidden" name="status" value="{{ $status }}">
-                        <div class="relative w-full">
+                        <select name="urgency" onchange="this.form.submit()" class="text-xs sm:text-sm py-2 pl-3 pr-8 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#1b4d3e] focus:border-[#1b4d3e]">
+                            <option value="all" @selected(($urgency ?? 'all') === 'all')>Semua Urgensi</option>
+                            <option value="normal" @selected(($urgency ?? 'all') === 'normal')>Normal</option>
+                            <option value="urgent" @selected(($urgency ?? 'all') === 'urgent')>Mendesak</option>
+                            <option value="very_urgent" @selected(($urgency ?? 'all') === 'very_urgent')>Sangat Mendesak</option>
+                            <option value="urgent_all" @selected(($urgency ?? 'all') === 'urgent_all')>Mendesak + Sangat Mendesak</option>
+                            <option value="expired" @selected(($urgency ?? 'all') === 'expired')>Terlewati</option>
+                        </select>
+                        <div class="relative w-full sm:w-56">
                             <input type="text" name="q" value="{{ $search }}" placeholder="Cari judul, hewan, pemilik..."
                                    class="w-full text-xs sm:text-sm pl-9 pr-4 py-2 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-[#1b4d3e] focus:border-[#1b4d3e]">
                             <svg class="w-4 h-4 text-stone-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -90,7 +98,7 @@
                             <div class="flex items-start gap-4">
                                 <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-stone-100 flex-shrink-0 border border-stone-200">
                                     @if ($primaryPhoto)
-                                        <img src="{{ asset('storage/' . $primaryPhoto->photo_path) }}" alt="{{ $announcement->animal->name }}" class="w-full h-full object-cover">
+                                        <img src="{{ $primaryPhoto?->photo_url ?? asset('images/category-dog.jpg') }}" alt="{{ $announcement->animal->name }}" class="w-full h-full object-cover">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-xs text-stone-400">Tidak ada foto</div>
                                     @endif

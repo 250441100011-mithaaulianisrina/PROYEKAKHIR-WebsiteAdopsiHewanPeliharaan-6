@@ -17,15 +17,18 @@ class AdoptionHandover extends Model
         'owner_notes',
         'adopter_notes',
         'staff_notes',
+        'staff_completed_by',
+        'staff_validated_at',
         'completed_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'owner_confirmed_at' => 'datetime',
+            'owner_confirmed_at'  => 'datetime',
             'adopter_confirmed_at' => 'datetime',
-            'completed_at' => 'datetime',
+            'staff_validated_at'  => 'datetime',
+            'completed_at'        => 'datetime',
         ];
     }
 
@@ -39,17 +42,40 @@ class AdoptionHandover extends Model
 
     public function ownerConfirmer(): BelongsTo
     {
-        return $this->belongsTo(
-            User::class,
-            'owner_confirmed_by'
-        );
+        return $this->belongsTo(User::class, 'owner_confirmed_by');
     }
 
     public function adopterConfirmer(): BelongsTo
     {
-        return $this->belongsTo(
-            User::class,
-            'adopter_confirmed_by'
-        );
+        return $this->belongsTo(User::class, 'adopter_confirmed_by');
+    }
+
+    public function staffCompleter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'staff_completed_by');
+    }
+
+    /**
+     * Apakah handover ini sudah bisa divalidasi staff?
+     * (Kedua pihak sudah konfirmasi)
+     */
+    public function isReadyForValidation(): bool
+    {
+        return !is_null($this->owner_confirmed_at)
+            && !is_null($this->adopter_confirmed_at)
+            && $this->status !== 'completed';
+    }
+
+    /**
+     * Label status yang mudah dibaca.
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'waiting_confirmation' => 'Menunggu Konfirmasi',
+            'partially_confirmed'  => 'Sebagian Dikonfirmasi',
+            'completed'            => 'Resmi Teradopsi',
+            default                => ucfirst($this->status),
+        };
     }
 }

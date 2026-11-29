@@ -36,7 +36,7 @@
                             {{-- Foto Satwa --}}
                             <div class="relative aspect-square bg-rose-50/40 overflow-hidden">
                                 @if ($primaryPhoto)
-                                    <img src="{{ asset('storage/' . $primaryPhoto->photo_path) }}" alt="{{ $ann->animal->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                    <img src="{{ $primaryPhoto?->photo_url ?? asset('images/category-dog.jpg') }}" alt="{{ $ann->animal->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                                 @else
                                     <div class="w-full h-full flex items-center justify-center">
                                         <x-cute-animal-svg name="cat" size="64" />

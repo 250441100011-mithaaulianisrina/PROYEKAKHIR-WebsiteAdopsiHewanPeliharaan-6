@@ -39,7 +39,38 @@
             primaryIndex: 0,
             isSubmitting: false,
             selectedFiles: [],
-            photoPreviews: [],
+            photoConsent: false,
+            photoValidationMessage: '',
+
+            adoptionRequirements: @js(old('adoption_requirements', '')),
+            requirementPresets: [
+                'Wajib dipelihara di dalam rumah (indoor) dan lingkungan aman.',
+                'Bersedia memberikan update foto/kabar kondisi hewan secara berkala.',
+                'Berkomitmen menjaga kesehatan, pakan layak, serta vaksinasi/sterilisasi sesuai anjuran dokter hewan.',
+                'Hewan tidak untuk diperjualbelikan, dieksploitasi, atau dipindahtangankan tanpa persetujuan.',
+                'Mendapat izin penuh dari seluruh anggota keluarga atau pemilik tempat tinggal.',
+                'Berdomisili di area sekitar / bersedia melakukan serah terima langsung.'
+            ],
+
+            hasRequirementPreset(text) {
+                return (this.adoptionRequirements || '').includes(text);
+            },
+
+            toggleRequirementPreset(text) {
+                const line = '- ' + text;
+                const lines = (this.adoptionRequirements || '')
+                    .split(/\r?\n/)
+                    .map(l => l.trim())
+                    .filter(Boolean);
+
+                const idx = lines.findIndex(l => l === line || l === text);
+                if (idx !== -1) {
+                    lines.splice(idx, 1);
+                } else {
+                    lines.push(line);
+                }
+                this.adoptionRequirements = lines.join('\n');
+            },
 
             get filteredTypes() {
                 if (!this.selectedCategoryId) return [];
@@ -76,6 +107,18 @@
                         $dispatch('show-toast', { message: `Ukuran ${file.name} melebihi 2 MB.`, type: 'warning' });
                         continue;
                     }
+
+                    const duplicate = this.selectedFiles.some((selected) =>
+                        selected.name === file.name
+                        && selected.size === file.size
+                        && selected.lastModified === file.lastModified
+                    );
+
+                    if (duplicate) {
+                        $dispatch('show-toast', { message: `Foto ${file.name} sudah dipilih. Pilih foto yang berbeda dan bervariasi.`, type: 'warning' });
+                        continue;
+                    }
+
                     this.selectedFiles.push(file);
                     const idx = this.selectedFiles.length - 1;
                     const reader = new FileReader();
@@ -102,6 +145,32 @@
                     this.primaryIndex = Math.max(0, this.primaryIndex - 1);
                 }
                 this.syncFileInput();
+            },
+
+            get photoReady() {
+                return this.selectedFiles.length >= 3
+                    && this.selectedFiles.length <= 6
+                    && this.photoConsent;
+            },
+
+            submitForm(event) {
+                if (this.selectedFiles.length < 3) {
+                    event.preventEvent?.();
+                    event.preventDefault();
+                    this.photoValidationMessage = 'Unggah minimal 3 foto hewan yang berbeda sebelum mengirim pengumuman.';
+                    $dispatch('show-toast', { message: this.photoValidationMessage, type: 'error' });
+                    return;
+                }
+
+                if (!this.photoConsent) {
+                    event.preventDefault();
+                    this.photoValidationMessage = 'Centang persetujuan bahwa semua foto menampilkan hewan yang sama dan sesuai data yang dimasukkan.';
+                    $dispatch('show-toast', { message: this.photoValidationMessage, type: 'error' });
+                    return;
+                }
+
+                this.photoValidationMessage = '';
+                this.isSubmitting = true;
             }
         }"
         x-init="
@@ -129,7 +198,7 @@
             action="{{ route('member.animals.store') }}"
             method="POST"
             enctype="multipart/form-data"
-            @submit="isSubmitting = true"
+            @submit="submitForm($event)"
             class="space-y-6"
         >
             @csrf
@@ -217,18 +286,18 @@
                     {{-- Custom Animal Type (Muncul jika pilih 'Lainnya') --}}
                     <div x-show="isCustomType" x-transition>
                         <label for="custom_animal_type" class="block text-sm font-semibold text-amber-800 mb-1.5">
-                            Tuliskan Nama Jenis Hewan Baru <span class="text-rose-600">*</span>
+                            Nama Jenis Hewan <span class="text-rose-600">*</span>
                         </label>
                         <input
                             type="text"
                             name="custom_animal_type"
                             id="custom_animal_type"
                             value="{{ old('custom_animal_type') }}"
-                            placeholder="Contoh: Iguana Hijau / Landak Mini"
+                            placeholder="Contoh: Sun Conure / Iguana Hijau / Landak Mini"
                             class="w-full rounded-xl border-amber-300 bg-amber-50/40 focus:border-amber-600 focus:ring-amber-600 text-sm shadow-sm"
                         >
                         <p class="text-[11px] text-amber-700 mt-1">
-                            ℹ️ Permintaan jenis baru ini akan diperiksa terlebih dahulu oleh Petugas sesuai kebijakan platform.
+                            ℹ️ Nama jenis hewan ini akan ditampilkan pada pengumuman adopsi dan langsung masuk ke antrean verifikasi Petugas.
                         </p>
                         @error('custom_animal_type')
                             <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -491,6 +560,23 @@
                         <p class="text-xs text-rose-600 mt-2 font-semibold">{{ $message }}</p>
                     @enderror
 
+                    <label class="flex items-start gap-3 p-4 rounded-xl border transition"
+                           :class="photoConsent ? 'border-emerald-300 bg-emerald-50' : 'border-[#e6d5da] bg-[#faf8f5]'">
+                        <input type="checkbox"
+                               name="photo_consent"
+                               value="1"
+                               x-model="photoConsent"
+                               class="mt-0.5 rounded border-gray-300 text-[#631b37] focus:ring-[#631b37]">
+                        <span class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                            <strong class="text-[#4a1428]">Saya menyatakan bahwa:</strong>
+                            semua foto menampilkan hewan yang sama dengan data yang dimasukkan, bukan foto hasil unduhan atau milik hewan lain, dan setiap foto merupakan sudut atau tampilan yang berbeda.
+                        </span>
+                    </label>
+
+                    <p x-show="photoValidationMessage" x-cloak class="text-xs font-bold text-rose-700">
+                        <span x-text="photoValidationMessage"></span>
+                    </p>
+
                     {{-- LIVE PREVIEWS GRID --}}
                     <div x-show="photoPreviews.length > 0" class="mt-4 space-y-3" x-transition>
                         <div class="flex items-center justify-between text-xs font-semibold text-gray-700">
@@ -594,43 +680,90 @@
                             @enderror
                         </div>
 
-                        {{-- Tingkat Urgensi Adopsi --}}
-                        <div>
-                            <label for="urgency_level" class="block text-sm font-semibold text-gray-800 mb-1.5">
-                                Tingkat Urgensi <span class="text-rose-600">*</span>
-                            </label>
-                            <select
-                                name="urgency_level"
-                                id="urgency_level"
-                                required
-                                class="w-full rounded-xl border-gray-300 focus:border-[#9d174d] focus:ring-[#9d174d] text-sm shadow-sm"
-                            >
-                                <option value="normal" {{ old('urgency_level') === 'normal' ? 'selected' : '' }}>🟢 Normal (Santai)</option>
-                                <option value="urgent" {{ old('urgency_level') === 'urgent' ? 'selected' : '' }}>🟡 Mendesak (Perlu segera diadopsi)</option>
-                                <option value="very_urgent" {{ old('urgency_level') === 'very_urgent' ? 'selected' : '' }}>🔴 Sangat Mendesak (Darurat/Tenggat Singkat)</option>
-                            </select>
-                            @error('urgency_level')
-                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                            @enderror
+                        {{-- Keterangan Status Urgensi Otomatis --}}
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950 space-y-1">
+                            <p class="font-bold flex items-center gap-1.5">
+                                <x-lucide-icon name="sparkles" size="14" class="text-amber-700" />
+                                <span>Status Urgensi Otomatis</span>
+                            </p>
+                            <p class="text-[11px] leading-relaxed text-amber-900">
+                                Status urgensi ditentukan otomatis oleh sistem berdasarkan jarak tanggal deadline:
+                                <strong>&gt; 21 hari = Normal</strong>, <strong>15–21 hari = Mendesak</strong>, <strong>0–14 hari = Sangat Mendesak</strong>.
+                            </p>
                         </div>
                     </div>
 
-                    {{-- Persyaratan untuk Calon Adopter --}}
-                    <div>
-                        <label for="adoption_requirements" class="block text-sm font-semibold text-gray-800 mb-1.5">
-                            Persyaratan Khusus untuk Calon Adopter <span class="text-rose-600">*</span>
-                        </label>
-                        <textarea
-                            name="adoption_requirements"
-                            id="adoption_requirements"
-                            rows="2"
-                            required
-                            placeholder="Contoh: Bersedia menjaga di dalam rumah, siap memberikan update kabar berkala, berkomitmen tidak menjual kembali..."
-                            class="w-full rounded-xl border-gray-300 focus:border-[#9d174d] focus:ring-[#9d174d] text-sm shadow-sm"
-                        >{{ old('adoption_requirements') }}</textarea>
-                        @error('adoption_requirements')
-                            <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                        @enderror
+                    {{-- Ketentuan dan Syarat Adopter --}}
+                    <div class="rounded-2xl border border-[#e6d5da] bg-[#fdf7f9] p-4 sm:p-5 space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-[#631b37] text-[#f3c87b] flex items-center justify-center shrink-0 mt-0.5">
+                                <x-lucide-icon name="clipboard-check" size="16" />
+                            </span>
+                            <div>
+                                <h3 class="text-sm font-bold text-[#4a1428]">Ketentuan dan Syarat Adopter</h3>
+                                <p class="text-xs text-gray-600 mt-0.5 leading-relaxed">
+                                    Setiap calon adopter di platform AnimalFriends wajib memenuhi ketentuan umum berikut, ditambah syarat khusus yang kamu tentukan di bawah ini:
+                                </p>
+                            </div>
+                        </div>
+
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-700 bg-white/85 rounded-xl p-3.5 border border-[#eedbe1]">
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-700 font-bold">✓</span>
+                                <span>Berusia minimal 17 tahun dan menyertakan data kontak &amp; domisili yang valid.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-700 font-bold">✓</span>
+                                <span>Proses adopsi bersifat gratis (dilarang keras memperjualbelikan hewan).</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-700 font-bold">✓</span>
+                                <span>Lingkungan tempat tinggal aman serta mendapat izin keluarga/pemilik hunian.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-700 font-bold">✓</span>
+                                <span>Bersedia mengikuti verifikasi Petugas dan pemantauan kabar pasca-adopsi.</span>
+                            </li>
+                        </ul>
+
+                        <div>
+                            <p class="text-xs font-semibold text-[#631b37] mb-2">
+                                Pilih cepat syarat adopter untuk ditambahkan ke daftar (opsional):
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <template x-for="(preset, pIdx) in requirementPresets" :key="pIdx">
+                                    <button
+                                        type="button"
+                                        @click="toggleRequirementPreset(preset)"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition"
+                                        :class="hasRequirementPreset(preset)
+                                            ? 'bg-[#631b37] text-[#f3c87b] border-[#631b37] shadow-xs'
+                                            : 'bg-white text-gray-700 border-gray-300 hover:border-[#631b37] hover:text-[#631b37]'"
+                                    >
+                                        <span x-text="hasRequirementPreset(preset) ? '✓' : '+'"></span>
+                                        <span x-text="preset"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="adoption_requirements" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                                Ketentuan dan Syarat Khusus untuk Calon Adopter <span class="text-rose-600">*</span>
+                            </label>
+                            <textarea
+                                name="adoption_requirements"
+                                id="adoption_requirements"
+                                rows="3"
+                                required
+                                x-model="adoptionRequirements"
+                                placeholder="Tuliskan syarat dan ketentuan untuk calon adopter (bisa klik pilihan di atas atau ketik langsung)..."
+                                class="w-full rounded-xl border-gray-300 bg-white focus:border-[#9d174d] focus:ring-[#9d174d] text-sm shadow-sm"
+                            ></textarea>
+                            @error('adoption_requirements')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
                     </div>
 
                     {{-- Lokasi & Batas Waktu --}}
@@ -703,7 +836,7 @@
 
                 <button
                     type="submit"
-                    :disabled="isSubmitting"
+                    :disabled="isSubmitting || !photoReady"
                     class="inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-[#631b37] to-[#9d174d] text-white rounded-xl text-sm font-bold hover:opacity-95 shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                     <span x-show="!isSubmitting">🐾 Kirim Pengumuman untuk Diperiksa</span>

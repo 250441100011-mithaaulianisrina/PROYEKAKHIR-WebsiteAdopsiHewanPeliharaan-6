@@ -7,8 +7,11 @@ use App\Models\AnimalPhoto;
 use App\Models\AnimalType;
 use App\Models\AnimalCategory;
 use App\Models\AdoptionAnnouncement;
-use App\Models\AnimalTypeRequest;
+use App\Models\AnnouncementChangeHistory;
 use App\Models\ActivityLog;
+use App\Models\User;
+use App\Notifications\AnnouncementStatusNotification;
+use App\Support\AnimalPhotoValidator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +30,7 @@ class AnimalController extends Controller
     {
         abort_unless(auth()->user()->can('animals.view-own'), 403, 'Anda tidak memiliki izin melihat data hewan milik sendiri.');
         $statusFilter = $request->query('status');
+        $urgencyFilter = $request->query('urgency', 'all');
 
         $animals = auth()->user()
             ->animals()
@@ -40,11 +44,16 @@ class AnimalController extends Controller
                     $q->where('review_status', $status);
                 });
             })
+            ->when($urgencyFilter && $urgencyFilter !== 'all', function ($query) use ($urgencyFilter) {
+                $query->whereHas('adoptionAnnouncements', function ($q) use ($urgencyFilter) {
+                    $q->filterUrgency($urgencyFilter);
+                });
+            })
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
-        return view('animals.index', compact('animals', 'statusFilter'));
+        return view('animals.index', compact('animals', 'statusFilter', 'urgencyFilter'));
     }
 
     /**
@@ -114,16 +123,13 @@ class AnimalController extends Controller
                 'mimes:jpg,jpeg,png,webp',
                 'max:2048', // maks 2 MB sesuai PDF
             ],
+            'photo_consent' => ['required', 'accepted'],
             'primary_photo_index' => ['nullable', 'integer', 'min:0', 'max:5'],
 
             'title' => ['required', 'string', 'max:255'],
             'story' => ['required', 'string', 'max:5000'],
             'adoption_reason' => ['required', 'string', 'max:3000'],
             'adoption_requirements' => ['required', 'string', 'max:3000'],
-            'urgency_level' => [
-                'required',
-                Rule::in(['normal', 'urgent', 'very_urgent']),
-            ],
 
             'province' => ['required', 'string', 'max:255'],
             'city' => ['required', 'string', 'max:255'],
@@ -131,6 +137,10 @@ class AnimalController extends Controller
 
             'expires_at' => ['required', 'date', 'after:today'],
         ], $this->animalValidationMessages());
+
+        if ($request->hasFile('photos')) {
+            AnimalPhotoValidator::validateUniqueFiles($request->file('photos'));
+        }
 
         $selectedType = AnimalType::with('animalCategory')
             ->findOrFail($validated['animal_type_id']);
@@ -154,20 +164,8 @@ class AnimalController extends Controller
                 &$storedPhotos
             ) {
                 $animalType = $selectedType;
-                $customTypeName = null;
-
-                // Alur PDF hal. 20: Jika jenis 'Lainnya', catat permohonan jenis hewan baru
-                if ($selectedType->name === 'Lainnya') {
-                    $customTypeName = trim($validated['custom_animal_type']);
-
-                    // Buat request jenis baru yang menunggu pemeriksaan Petugas
-                    AnimalTypeRequest::create([
-                        'animal_category_id' => $validated['animal_category_id'],
-                        'user_id' => auth()->id(),
-                        'requested_name' => $customTypeName,
-                        'status' => 'pending',
-                    ]);
-                }
+                $isCustomType = $selectedType->name === 'Lainnya';
+                $customTypeName = $isCustomType ? trim($validated['custom_animal_type']) : null;
 
                 $animal = auth()->user()->animals()->create([
                     'animal_type_id' => $animalType->id,
@@ -210,7 +208,7 @@ class AnimalController extends Controller
                     'story' => $validated['story'],
                     'adoption_reason' => $validated['adoption_reason'],
                     'adoption_requirements' => $validated['adoption_requirements'],
-                    'urgency_level' => $validated['urgency_level'],
+                    'urgency_level' => AdoptionAnnouncement::calculateUrgencyStatus($validated['expires_at']),
                     'province' => $validated['province'],
                     'city' => $validated['city'],
                     'district' => $validated['district'] ?? null,
@@ -336,22 +334,25 @@ class AnimalController extends Controller
                 Rule::in(['sterilized', 'not_sterilized', 'unknown']),
             ],
 
-            'photos' => ['nullable', 'array', 'min:3', 'max:6'],
+            'photos' => ['nullable', 'array', 'max:6'],
             'photos.*' => [
                 'required',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
                 'max:2048',
             ],
+            'retained_photo_ids' => ['nullable', 'array'],
+            'retained_photo_ids.*' => ['integer'],
+            'primary_photo' => ['nullable', 'string', 'max:50'],
+            'photo_consent' => [
+                'required',
+                'accepted',
+            ],
 
             'title' => ['required', 'string', 'max:255'],
             'story' => ['required', 'string', 'max:5000'],
             'adoption_reason' => ['required', 'string', 'max:3000'],
             'adoption_requirements' => ['required', 'string', 'max:3000'],
-            'urgency_level' => [
-                'required',
-                Rule::in(['normal', 'urgent', 'very_urgent']),
-            ],
 
             'province' => ['required', 'string', 'max:255'],
             'city' => ['required', 'string', 'max:255'],
@@ -359,6 +360,46 @@ class AnimalController extends Controller
 
             'expires_at' => ['required', 'date', 'after:today'],
         ], $this->animalValidationMessages());
+
+        $existingPhotos = $animal->photos()
+            ->orderByDesc('is_primary')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        $existingPhotoIds = $existingPhotos->pluck('id')->all();
+
+        $galleryManaged = $request->boolean('photo_gallery_managed') || $request->exists('retained_photo_ids');
+        $retainedIds = $galleryManaged
+            ? array_values(array_intersect(
+                $existingPhotoIds,
+                array_map('intval', $validated['retained_photo_ids'] ?? [])
+            ))
+            : $existingPhotoIds;
+
+        $newFiles = $request->file('photos', []);
+        $totalFinalPhotos = count($retainedIds) + count($newFiles);
+
+        if ($galleryManaged || count($newFiles) > 0) {
+            if ($totalFinalPhotos < 3) {
+                throw ValidationException::withMessages([
+                    'photos' => 'Total foto hewan harus minimal 3 foto (foto lama yang dipertahankan + foto baru).',
+                ]);
+            }
+
+            if ($totalFinalPhotos > 6) {
+                throw ValidationException::withMessages([
+                    'photos' => 'Total foto hewan maksimal 6 foto (foto lama yang dipertahankan + foto baru).',
+                ]);
+            }
+        }
+
+        if (count($newFiles) > 0) {
+            AnimalPhotoValidator::validateUniqueFiles($newFiles);
+        }
+
+        $currentPrimary = $existingPhotos->firstWhere('is_primary', true);
+        $currentPrimaryKey = $currentPrimary ? 'existing:' . $currentPrimary->id : '';
+        $requestedPrimaryKey = $validated['primary_photo'] ?? $currentPrimaryKey;
 
         if (!$this->hasFormChanges([
             [$animal->animal_type_id, $validated['animal_type_id']],
@@ -376,21 +417,23 @@ class AnimalController extends Controller
             [$announcement->story, $validated['story']],
             [$announcement->adoption_reason, $validated['adoption_reason']],
             [$announcement->adoption_requirements, $validated['adoption_requirements']],
-            [$announcement->urgency_level, $validated['urgency_level']],
             [$announcement->province, $validated['province']],
             [$announcement->city, $validated['city']],
             [$announcement->district, $validated['district'] ?? null],
             [$announcement->expires_at, $validated['expires_at'], 'date'],
+            [implode(',', $existingPhotoIds), implode(',', $retainedIds)],
+            [$currentPrimaryKey, $requestedPrimaryKey],
         ], $request, ['photos'])) {
             return $this->noChangesRedirect();
         }
 
         $newPhotoPaths = [];
         $oldPhotoPaths = [];
+        $updatedAnnouncement = null;
 
         try {
-            if ($request->hasFile('photos')) {
-                foreach ($request->file('photos') as $photo) {
+            if (count($newFiles) > 0) {
+                foreach ($newFiles as $photo) {
                     $path = $photo->store('animals/' . $animal->id, 'public');
                     $newPhotoPaths[] = $path;
                 }
@@ -400,8 +443,11 @@ class AnimalController extends Controller
                 $validated,
                 $animal,
                 $announcement,
+                $retainedIds,
                 $newPhotoPaths,
-                &$oldPhotoPaths
+                $requestedPrimaryKey,
+                &$oldPhotoPaths,
+                &$updatedAnnouncement
             ) {
                 $lockedAnnouncement = AdoptionAnnouncement::whereKey($announcement->id)
                     ->lockForUpdate()
@@ -427,23 +473,58 @@ class AnimalController extends Controller
                     'sterilization_status' => $validated['sterilization_status'],
                 ]);
 
-                // Ganti foto lama jika Member mengunggah foto baru
-                if (count($newPhotoPaths) > 0) {
-                    $oldPhotos = $animal->photos()->get();
+                // Hapus foto lama yang tidak dipertahankan oleh Member
+                $removedPhotos = $animal->photos()
+                    ->when(count($retainedIds) > 0, fn ($q) => $q->whereNotIn('id', $retainedIds))
+                    ->get();
 
-                    foreach ($oldPhotos as $oldPhoto) {
-                        $oldPhotoPaths[] = $oldPhoto->photo_path;
-                    }
+                if (count($retainedIds) === 0 && count($newPhotoPaths) > 0) {
+                    $removedPhotos = $animal->photos()->get();
+                }
 
-                    $animal->photos()->delete();
+                foreach ($removedPhotos as $removed) {
+                    $oldPhotoPaths[] = $removed->photo_path;
+                    $removed->delete();
+                }
 
-                    foreach ($newPhotoPaths as $index => $path) {
-                        $animal->photos()->create([
-                            'photo_path' => $path,
-                            'is_primary' => $index === 0,
-                            'sort_order' => $index,
-                        ]);
-                    }
+                // Tambahkan foto baru ke galeri
+                $createdPhotos = [];
+                foreach ($newPhotoPaths as $index => $path) {
+                    $createdPhotos[$index] = $animal->photos()->create([
+                        'photo_path' => $path,
+                        'is_primary' => false,
+                        'sort_order' => count($retainedIds) + $index,
+                    ]);
+                }
+
+                // Pastikan tepat satu foto utama yang valid & urutkan sort_order
+                $keptPhotos = $animal->photos()
+                    ->whereIn('id', $retainedIds)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get();
+
+                $orderedPhotos = [];
+                foreach ($keptPhotos as $kp) {
+                    $orderedPhotos[] = ['key' => 'existing:' . $kp->id, 'model' => $kp];
+                }
+                foreach ($createdPhotos as $idx => $cp) {
+                    $orderedPhotos[] = ['key' => 'new:' . $idx, 'model' => $cp];
+                }
+
+                $hasMatchedPrimary = collect($orderedPhotos)->contains(
+                    fn ($item) => $item['key'] === $requestedPrimaryKey
+                );
+
+                foreach ($orderedPhotos as $orderIdx => $item) {
+                    $isPrimary = $hasMatchedPrimary
+                        ? ($item['key'] === $requestedPrimaryKey)
+                        : ($orderIdx === 0);
+
+                    $item['model']->update([
+                        'is_primary' => $isPrimary,
+                        'sort_order' => $orderIdx,
+                    ]);
                 }
 
                 $slug = $lockedAnnouncement->slug;
@@ -467,14 +548,28 @@ class AnimalController extends Controller
                     'story' => $validated['story'],
                     'adoption_reason' => $validated['adoption_reason'],
                     'adoption_requirements' => $validated['adoption_requirements'],
-                    'urgency_level' => $validated['urgency_level'],
+                    'urgency_level' => AdoptionAnnouncement::calculateUrgencyStatus($validated['expires_at']),
                     'province' => $validated['province'],
                     'city' => $validated['city'],
                     'district' => $validated['district'] ?? null,
                     'expires_at' => $validated['expires_at'],
+                    'h5_notified_at' => $lockedAnnouncement->expires_at?->format('Y-m-d') === $validated['expires_at'] ? $lockedAnnouncement->h5_notified_at : null,
+                    'h5_notified_deadline' => $lockedAnnouncement->expires_at?->format('Y-m-d') === $validated['expires_at'] ? $lockedAnnouncement->h5_notified_deadline : null,
+                    'expired_notified_at' => $lockedAnnouncement->expires_at?->format('Y-m-d') === $validated['expires_at'] ? $lockedAnnouncement->expired_notified_at : null,
+                    'expired_notified_deadline' => $lockedAnnouncement->expires_at?->format('Y-m-d') === $validated['expires_at'] ? $lockedAnnouncement->expired_notified_deadline : null,
                     'review_status' => 'pending',
                     'publication_status' => 'unpublished',
                     'published_at' => null,
+                ]);
+
+                AnnouncementChangeHistory::create([
+                    'adoption_announcement_id' => $lockedAnnouncement->id,
+                    'changed_by' => auth()->id(),
+                    'change_type' => 'status',
+                    'old_value' => 'revision_requested / unpublished',
+                    'new_value' => 'pending / unpublished',
+                    'reason' => 'Member memperbaiki dan mengirim ulang pengumuman adopsi untuk diperiksa kembali.',
+                    'owner_approved' => true,
                 ]);
 
                 if (class_exists(ActivityLog::class)) {
@@ -484,16 +579,32 @@ class AnimalController extends Controller
                         $lockedAnnouncement
                     );
                 }
+
+                $updatedAnnouncement = $lockedAnnouncement;
             });
 
-            foreach ($oldPhotoPaths as $path) {
-                Storage::disk('public')->delete($path);
+            foreach (array_unique($oldPhotoPaths) as $path) {
+                if ($path && !AnimalPhoto::where('photo_path', $path)->exists()) {
+                    Storage::disk('public')->delete($path);
+                }
             }
         } catch (\Throwable $exception) {
             foreach ($newPhotoPaths as $path) {
                 Storage::disk('public')->delete($path);
             }
             throw $exception;
+        }
+
+        if ($updatedAnnouncement) {
+            $updatedAnnouncement->load('animal.user');
+            try {
+                $staffUsers = User::role(['Super Admin', 'Petugas'])->get()->unique('id');
+                foreach ($staffUsers as $staffUser) {
+                    $staffUser->notify(new AnnouncementStatusNotification($updatedAnnouncement, 'resubmitted'));
+                }
+            } catch (\Throwable $e) {
+                // notification fallback
+            }
         }
 
         return redirect()
@@ -585,6 +696,8 @@ class AnimalController extends Controller
             'photos.*.image' => 'File yang diunggah harus berupa gambar.',
             'photos.*.mimes' => 'Format foto yang didukung: JPG, JPEG, PNG, atau WebP.',
             'photos.*.max' => 'Ukuran setiap foto maksimal 2 MB.',
+            'photo_consent.required' => 'Anda harus menyatakan bahwa foto menampilkan hewan yang sama dan tidak ada foto yang sama berulang.',
+            'photo_consent.accepted' => 'Persetujuan ketentuan foto wajib dicentang sebelum pengumuman dikirim.',
             'title.required' => 'Judul pengumuman adopsi wajib diisi.',
             'title.max' => 'Judul pengumuman adopsi maksimal 255 karakter.',
             'story.required' => 'Cerita atau latar belakang hewan wajib diisi.',

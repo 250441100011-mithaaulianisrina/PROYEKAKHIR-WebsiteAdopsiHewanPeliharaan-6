@@ -51,7 +51,7 @@
                         <div class="p-5 bg-gradient-to-r from-[#5b1834] to-[#86254a] text-white flex items-center gap-4">
                             <div class="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#f3c87b]/60 shrink-0 bg-white/10 flex items-center justify-center">
                                 @if ($photo)
-                                    <img src="{{ asset('storage/' . $photo->photo_path) }}" alt="{{ $animal->name ?? 'Hewan' }}" class="w-full h-full object-cover">
+                                    <img src="{{ $photo?->photo_url ?? asset('images/category-dog.jpg') }}" alt="{{ $animal->name ?? 'Hewan' }}" class="w-full h-full object-cover">
                                 @else
                                     <x-lucide-icon name="paw-print" size="26" class="text-[#f3c87b]" />
                                 @endif

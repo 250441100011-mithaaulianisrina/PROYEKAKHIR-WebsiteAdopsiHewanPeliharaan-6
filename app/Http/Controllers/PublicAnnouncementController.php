@@ -18,7 +18,7 @@ class PublicAnnouncementController extends Controller
             'province' => ['nullable', 'string', 'max:100'],
             'city' => ['nullable', 'string', 'max:100'],
             'sex' => ['nullable', 'in:male,female'],
-            'urgency' => ['nullable', 'in:normal,urgent,very_urgent'],
+            'urgency' => ['nullable', 'in:normal,urgent,very_urgent,urgent_all,expired'],
             'status' => ['nullable', 'in:published,adopted,all'],
             'sort' => ['nullable', 'in:latest,oldest,urgent,name_asc'],
         ]);
@@ -44,23 +44,10 @@ class PublicAnnouncementController extends Controller
                 $query->where('publication_status', 'adopted');
             })
             ->when($pubFilter === 'all', function ($query) {
-                $query->where(function ($sub) {
-                    $sub->where('publication_status', 'adopted')
-                        ->orWhere(function ($pub) {
-                            $pub->where('publication_status', 'published')
-                                ->where(function ($exp) {
-                                    $exp->whereNull('expires_at')
-                                        ->orWhereDate('expires_at', '>=', now()->toDateString());
-                                });
-                        });
-                });
+                $query->whereIn('publication_status', ['published', 'adopted']);
             })
             ->when($pubFilter === 'published', function ($query) {
-                $query->where('publication_status', 'published')
-                    ->where(function ($exp) {
-                        $exp->whereNull('expires_at')
-                            ->orWhereDate('expires_at', '>=', now()->toDateString());
-                    });
+                $query->where('publication_status', 'published');
             })
             ->whereHas('animal', function ($query) {
                 $query->whereNull('deleted_at');
@@ -96,7 +83,7 @@ class PublicAnnouncementController extends Controller
                 });
             })
             ->when($filters['urgency'] ?? null, function ($query, $urgency) {
-                $query->where('urgency_level', $urgency);
+                $query->filterUrgency($urgency);
             })
             ->when($sort === 'oldest', fn ($q) => $q->oldest('published_at'))
             ->when($sort === 'urgent', fn ($q) => $q->orderByRaw("CASE urgency_level WHEN 'very_urgent' THEN 1 WHEN 'urgent' THEN 2 ELSE 3 END")->latest('published_at'))
@@ -165,16 +152,7 @@ class PublicAnnouncementController extends Controller
             ])
             ->where('slug', $slug)
             ->where('review_status', 'approved')
-            ->where(function ($query) {
-                $query->where('publication_status', 'adopted')
-                    ->orWhere(function ($pub) {
-                        $pub->where('publication_status', 'published')
-                            ->where(function ($exp) {
-                                $exp->whereNull('expires_at')
-                                    ->orWhereDate('expires_at', '>=', now()->toDateString());
-                            });
-                    });
-            })
+            ->whereIn('publication_status', ['published', 'adopted'])
             ->firstOrFail();
 
         $isFavorited = false;

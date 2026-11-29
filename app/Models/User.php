@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\AnimalFriendsResetPassword;
+use App\Support\MediaUrl;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -78,11 +79,6 @@ class User extends Authenticatable
         return $this->hasMany(Message::class, 'sender_id');
     }
 
-    public function animalTypeRequests(): HasMany
-    {
-        return $this->hasMany(AnimalTypeRequest::class);
-    }
-
     public function partnerCoordinations(): HasMany
     {
         return $this->hasMany(PartnerCoordination::class, 'staff_id');
@@ -100,9 +96,14 @@ class User extends Authenticatable
 
     public function getAvatarUrlAttribute(): string
     {
-        if ($this->avatar && file_exists(public_path('storage/' . $this->avatar))) {
-            return asset('storage/' . $this->avatar);
+        if ($this->avatar && (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://'))) {
+            return $this->avatar;
         }
+
+        if ($this->avatar) {
+            return MediaUrl::forStoragePath($this->avatar, 'images/category-dog.jpg');
+        }
+
         return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=233d32&color=fcfaf5&bold=true';
     }
 }

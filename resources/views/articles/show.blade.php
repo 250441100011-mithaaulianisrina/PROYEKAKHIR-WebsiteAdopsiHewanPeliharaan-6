@@ -77,7 +77,7 @@
 
             @if ($article->thumbnail_path)
                 <figure class="af-article-hero-figure">
-                    <img src="{{ asset('storage/' . $article->thumbnail_path) }}" alt="{{ $article->title }}">
+                    <img src="{{ $article->thumbnail_url }}" alt="{{ $article->title }}">
                 </figure>
             @else
                 <div class="af-article-hero-banner">

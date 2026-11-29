@@ -4,7 +4,6 @@ use App\Http\Controllers\AnnouncementReviewController;
 use App\Http\Controllers\AdoptionApplicationController;
 use App\Http\Controllers\AdoptionApplicationReviewController;
 use App\Http\Controllers\AdoptionHandoverController;
-use App\Http\Controllers\AnimalTypeRequestController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\FaqController;
@@ -286,28 +285,6 @@ Route::middleware(['auth', 'role:Super Admin|Petugas', 'permission:applications.
         Route::patch('/{application}/ubah-status', [AdoptionApplicationReviewController::class, 'updateStatus'])
             ->middleware('permission:applications.update-status|applications.review')
             ->name('update-status');
-
-    });
-
-
-/*
-|--------------------------------------------------------------------------
-| USULAN JENIS SATWA (Petugas & Super Admin)
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware(['auth', 'role:Super Admin|Petugas', 'permission:animal-type-requests.view|animal-type-requests.review'])
-    ->prefix('usulan-jenis-satwa')
-    ->name('petugas.type-requests.')
-    ->group(function () {
-
-        Route::get('/', [AnimalTypeRequestController::class, 'index'])->name('index');
-        Route::patch('/{typeRequest}/setujui', [AnimalTypeRequestController::class, 'approve'])
-            ->middleware('permission:animal-type-requests.review')
-            ->name('approve');
-        Route::patch('/{typeRequest}/tolak', [AnimalTypeRequestController::class, 'reject'])
-            ->middleware('permission:animal-type-requests.review')
-            ->name('reject');
 
     });
 

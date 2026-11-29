@@ -33,32 +33,56 @@
 
     <div class="py-4 space-y-6">
 
-        {{-- FILTER TABS BY REVIEW STATUS --}}
-        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-2 flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold">
-            <a href="{{ route('member.animals.index') }}"
-               class="px-4 py-2 rounded-xl transition {{ empty($statusFilter) ? 'bg-[#233d32] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50' }}">
-                Semua Hewan
-            </a>
-            <a href="{{ route('member.animals.index', ['status' => 'pending']) }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition {{ $statusFilter === 'pending' ? 'bg-amber-600 text-white shadow-sm' : 'text-amber-800 hover:bg-amber-50' }}">
-                <x-lucide-icon name="clock" size="14" />
-                <span>Menunggu Review</span>
-            </a>
-            <a href="{{ route('member.animals.index', ['status' => 'revision_requested']) }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition {{ $statusFilter === 'revision_requested' ? 'bg-orange-600 text-white shadow-sm' : 'text-orange-800 hover:bg-orange-50' }}">
-                <x-lucide-icon name="alert-triangle" size="14" />
-                <span>Perlu Perbaikan</span>
-            </a>
-            <a href="{{ route('member.animals.index', ['status' => 'approved']) }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition {{ $statusFilter === 'approved' ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-800 hover:bg-emerald-50' }}">
-                <x-lucide-icon name="check-circle-2" size="14" />
-                <span>Disetujui (Tayang)</span>
-            </a>
-            <a href="{{ route('member.animals.index', ['status' => 'rejected']) }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition {{ $statusFilter === 'rejected' ? 'bg-rose-700 text-white shadow-sm' : 'text-rose-800 hover:bg-rose-50' }}">
-                <x-lucide-icon name="x-circle" size="14" />
-                <span>Ditolak</span>
-            </a>
+        {{-- FILTER TABS BY REVIEW STATUS & URGENCY --}}
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('member.animals.index', array_filter(['urgency' => ($urgencyFilter ?? 'all') !== 'all' ? $urgencyFilter : null])) }}"
+                   class="px-4 py-2 rounded-xl transition {{ empty($statusFilter) ? 'bg-[#233d32] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50' }}">
+                    Semua Hewan
+                </a>
+                <a href="{{ route('member.animals.index', array_filter(['status' => 'pending', 'urgency' => ($urgencyFilter ?? 'all') !== 'all' ? $urgencyFilter : null])) }}"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition {{ $statusFilter === 'pending' ? 'bg-amber-600 text-white shadow-sm' : 'text-amber-800 hover:bg-amber-50' }}">
+                    <x-lucide-icon name="clock" size="14" />
+                    <span>Menunggu Review</span>
+                </a>
+                <a href="{{ route('member.animals.index', array_filter(['status' => 'revision_requested', 'urgency' => ($urgencyFilter ?? 'all') !== 'all' ? $urgencyFilter : null])) }}"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition {{ $statusFilter === 'revision_requested' ? 'bg-orange-600 text-white shadow-sm' : 'text-orange-800 hover:bg-orange-50' }}">
+                    <x-lucide-icon name="alert-triangle" size="14" />
+                    <span>Perlu Perbaikan</span>
+                </a>
+                <a href="{{ route('member.animals.index', array_filter(['status' => 'approved', 'urgency' => ($urgencyFilter ?? 'all') !== 'all' ? $urgencyFilter : null])) }}"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition {{ $statusFilter === 'approved' ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-800 hover:bg-emerald-50' }}">
+                    <x-lucide-icon name="check-circle-2" size="14" />
+                    <span>Disetujui (Tayang)</span>
+                </a>
+                <a href="{{ route('member.animals.index', array_filter(['status' => 'rejected', 'urgency' => ($urgencyFilter ?? 'all') !== 'all' ? $urgencyFilter : null])) }}"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition {{ $statusFilter === 'rejected' ? 'bg-rose-700 text-white shadow-sm' : 'text-rose-800 hover:bg-rose-50' }}">
+                    <x-lucide-icon name="x-circle" size="14" />
+                    <span>Ditolak</span>
+                </a>
+            </div>
+
+            <form method="GET" action="{{ route('member.animals.index') }}" class="flex items-center gap-2">
+                @if ($statusFilter)
+                    <input type="hidden" name="status" value="{{ $statusFilter }}">
+                @endif
+                <select name="urgency" onchange="this.form.submit()" class="text-xs sm:text-sm rounded-xl border-gray-200 bg-gray-50 text-gray-700 focus:border-[#631b37] focus:ring-[#631b37] py-2 pl-3 pr-8">
+                    <option value="all" @selected(($urgencyFilter ?? 'all') === 'all')>Semua Urgensi</option>
+                    <option value="normal" @selected(($urgencyFilter ?? 'all') === 'normal')>Normal</option>
+                    <option value="urgent" @selected(($urgencyFilter ?? 'all') === 'urgent')>Mendesak</option>
+                    <option value="very_urgent" @selected(($urgencyFilter ?? 'all') === 'very_urgent')>Sangat Mendesak</option>
+                    <option value="urgent_all" @selected(($urgencyFilter ?? 'all') === 'urgent_all')>Mendesak + Sangat Mendesak</option>
+                    <option value="expired" @selected(($urgencyFilter ?? 'all') === 'expired')>Terlewati</option>
+                </select>
+                @if (($urgencyFilter ?? 'all') !== 'all' || $statusFilter)
+                    <a href="{{ route('member.animals.index') }}"
+                       title="Reset Filter"
+                       aria-label="Reset Filter"
+                       class="inline-flex items-center justify-center p-2 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-100 transition">
+                        <x-lucide-icon name="rotate-ccw" size="15" />
+                    </a>
+                @endif
+            </form>
         </div>
 
         @if ($animals->isEmpty())
@@ -121,7 +145,7 @@
                                         <div class="flex items-center gap-3">
                                             @if ($photo)
                                                 <img
-                                                    src="{{ asset('storage/' . $photo->photo_path) }}"
+                                                    src="{{ $photo->photo_url }}"
                                                     alt="{{ $animal->name }}"
                                                     class="w-12 h-12 rounded-xl object-cover shrink-0 border border-gray-200"
                                                 >

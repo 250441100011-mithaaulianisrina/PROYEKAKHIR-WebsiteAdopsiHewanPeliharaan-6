@@ -1,6 +1,17 @@
 @php
     $mbrUser = Auth::user();
     $unreadNotifCount = $mbrUser ? $mbrUser->unreadNotifications()->count() : 0;
+    $pendingHandoverCount = $mbrUser ? \App\Models\AdoptionHandover::where('status', '!=', 'completed')
+        ->where(function ($q) use ($mbrUser) {
+            $q->where(function ($qOwner) use ($mbrUser) {
+                $qOwner->whereNull('owner_confirmed_at')
+                    ->whereHas('application.announcement.animal', fn ($qa) => $qa->where('user_id', $mbrUser->id));
+            })->orWhere(function ($qAdopter) use ($mbrUser) {
+                $qAdopter->whereNull('adopter_confirmed_at')
+                    ->whereHas('application', fn ($qapp) => $qapp->where('applicant_id', $mbrUser->id));
+            });
+        })
+        ->count() : 0;
 
     $navGroups = [
         [
@@ -15,6 +26,7 @@
             'title' => 'Aktivitas Adopsi',
             'items' => [
                 ['label' => 'Pengajuan Adopsi Saya', 'route' => 'member.applications.index', 'active' => 'member.applications.*', 'icon' => 'clipboard-list'],
+                ['label' => 'Serah Terima Adopsi', 'route' => 'handovers.index', 'active' => 'handovers.*', 'icon' => 'heart-handshake', 'badge' => $pendingHandoverCount],
                 ['label' => 'Riwayat Adopsi', 'route' => 'member.adoptions.history', 'active' => 'member.adoptions.*', 'icon' => 'award'],
             ],
         ],

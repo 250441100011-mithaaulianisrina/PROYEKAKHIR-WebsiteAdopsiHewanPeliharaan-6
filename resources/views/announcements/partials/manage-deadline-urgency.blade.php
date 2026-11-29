@@ -20,6 +20,87 @@
     </div>
 
     <div class="p-5 bg-[#FFFDF8] space-y-5 text-xs">
+        {{-- Informasi Deadline Saat Ini --}}
+        @php
+            $initialDeadlineWib = $announcement->initialDeadlineAtWib();
+            $currentDeadlineWib = $announcement->deadlineAtWib();
+            $deadlineExtended   = $announcement->hasExtendedDeadline();
+            $daysLeft           = $announcement->remainingDaysClampedWib();
+            $urgencyLabel       = $announcement->computedUrgencyLabel();
+            $urgencyColor       = match($announcement->computedUrgencyStatus()) {
+                'expired'     => 'bg-rose-100 text-rose-800 border-rose-200',
+                'very_urgent' => 'bg-orange-100 text-orange-800 border-orange-200',
+                'urgent'      => 'bg-amber-100 text-amber-800 border-amber-200',
+                default       => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            };
+        @endphp
+
+        <div class="p-4 rounded-xl bg-white border border-[#CDB58F] space-y-3">
+            <h4 class="font-bold text-[#193027] flex items-center gap-1.5 text-xs">
+                <x-lucide-icon name="calendar-check" size="14" class="text-[#8B5E3C]" />
+                <span>Informasi Deadline Saat Ini</span>
+            </h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {{-- Deadline Awal --}}
+                <div class="p-3 rounded-xl bg-[#FAF0DC]/70 border border-[#CDB58F]/60">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-0.5">
+                        Deadline Awal (dari Member)
+                    </span>
+                    <span class="font-bold text-[#193027]">
+                        {{ $initialDeadlineWib ? $initialDeadlineWib->translatedFormat('d M Y') : '-' }}
+                    </span>
+                    @if ($initialDeadlineWib)
+                        <span class="block text-[10px] text-stone-500">
+                            {{ $initialDeadlineWib->format('H:i') }} WIB
+                        </span>
+                    @endif
+                </div>
+
+                {{-- Deadline Berlaku --}}
+                <div class="p-3 rounded-xl {{ $deadlineExtended ? 'bg-sky-50 border-sky-200' : 'bg-[#FAF0DC]/70 border-[#CDB58F]/60' }} border">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-0.5">
+                        Deadline Berlaku
+                        @if ($deadlineExtended)
+                            <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[9px] font-bold">Diperpanjang</span>
+                        @endif
+                    </span>
+                    <span class="font-bold text-[#193027]">
+                        {{ $currentDeadlineWib ? $currentDeadlineWib->translatedFormat('d M Y') : '-' }}
+                    </span>
+                    @if ($currentDeadlineWib)
+                        <span class="block text-[10px] text-stone-500">
+                            {{ $currentDeadlineWib->format('H:i') }} WIB
+                        </span>
+                    @endif
+                </div>
+
+                {{-- Sisa Waktu --}}
+                <div class="p-3 rounded-xl {{ $isOverdue ? 'bg-rose-50 border-rose-200' : 'bg-[#FAF0DC]/70 border-[#CDB58F]/60' }} border">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-0.5">Sisa Waktu</span>
+                    @if ($isOverdue)
+                        <span class="font-bold text-rose-700">Deadline Sudah Terlewati</span>
+                    @elseif ($daysLeft !== null)
+                        <span class="font-bold text-[#193027]">{{ $daysLeft }} hari lagi</span>
+                        @if ($daysLeft === 0)
+                            <span class="block text-[10px] text-orange-600">Hari ini batas akhirnya (H-0)</span>
+                        @endif
+                    @else
+                        <span class="font-bold text-stone-400">-</span>
+                    @endif
+                </div>
+
+                {{-- Status Urgensi Otomatis --}}
+                <div class="p-3 rounded-xl bg-[#FAF0DC]/70 border border-[#CDB58F]/60">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-0.5">Status Urgensi Otomatis</span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $urgencyColor }}">
+                        {{ $urgencyLabel }}
+                    </span>
+                    <span class="block text-[10px] text-stone-400 mt-0.5">Dihitung otomatis dari deadline berlaku</span>
+                </div>
+            </div>
+        </div>
+
         {{-- Ringkasan Deadline & Peringatan Terlewati --}}
         @if ($isOverdue)
             <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 space-y-1">
@@ -100,38 +181,15 @@
             </form>
         </div>
 
-        {{-- Form 2: Perbarui Urgensi Secara Terpisah --}}
-        <div class="p-4 rounded-xl bg-[#FAF0DC]/60 border border-[#CDB58F] space-y-3">
+        {{-- Informasi Urgensi Otomatis --}}
+        <div class="p-4 rounded-xl bg-[#FAF0DC]/60 border border-[#CDB58F] space-y-2">
             <h4 class="font-bold text-[#193027] flex items-center gap-1.5">
-                <x-lucide-icon name="flame" size="14" class="text-rose-600" />
-                <span>Perbarui Tingkat Urgensi</span>
+                <x-lucide-icon name="sparkles" size="14" class="text-amber-600" />
+                <span>Status Urgensi Otomatis: {{ $announcement->computedUrgencyLabel() }}</span>
             </h4>
-
-            <form method="POST" action="{{ route('announcement-reviews.update-urgency', $announcement) }}" class="space-y-3">
-                @csrf
-                @method('PATCH')
-
-                <div>
-                    <label class="block text-[11px] font-bold text-[#193027] mb-1">Tingkat Urgensi</label>
-                    <select name="urgency_level" class="w-full rounded-xl bg-white border-[#CDB58F] text-xs font-semibold text-[#193027]">
-                        <option value="normal" @selected($announcement->urgency_level === 'normal')>Normal</option>
-                        <option value="urgent" @selected($announcement->urgency_level === 'urgent')>Mendesak</option>
-                        <option value="very_urgent" @selected($announcement->urgency_level === 'very_urgent')>Sangat Mendesak</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold text-[#193027] mb-1">Alasan Perubahan Urgensi <span class="text-rose-600">*</span></label>
-                    <textarea name="reason" rows="2" required minlength="5"
-                              placeholder="Contoh: Hewan membutuhkan rumah sementara segera karena pemilik pindah tugas..."
-                              class="w-full rounded-xl bg-white border-[#CDB58F] text-xs p-2"></textarea>
-                </div>
-
-                <button type="submit"
-                        class="w-full py-2 px-3 rounded-xl bg-[#311b47] text-[#f3c87b] hover:bg-[#241236] text-xs font-bold transition shadow-sm">
-                    Simpan Perubahan Urgensi
-                </button>
-            </form>
+            <p class="text-[11px] text-stone-600 leading-relaxed">
+                Status urgensi dihitung otomatis oleh sistem berdasarkan tanggal deadline (&gt; 21 hari: Normal, 15–21 hari: Mendesak, 0–14 hari: Sangat Mendesak, lewat deadline: Terlewati) dan tidak dapat diubah secara manual. Memperbarui tanggal deadline akan otomatis menghitung ulang status urgensi.
+            </p>
         </div>
     </div>
 </div>

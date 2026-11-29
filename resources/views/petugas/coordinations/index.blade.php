@@ -49,7 +49,7 @@
                                 <div class="flex items-start gap-3">
                                     <div class="w-16 h-16 rounded-xl bg-white/10 overflow-hidden border border-white/20 flex-shrink-0">
                                         @if ($primaryPhoto)
-                                            <img src="{{ asset('storage/' . $primaryPhoto->photo_path) }}" alt="{{ $announcement->animal->name }}" class="w-full h-full object-cover">
+                                            <img src="{{ $primaryPhoto?->photo_url ?? asset('images/category-dog.jpg') }}" alt="{{ $announcement->animal->name }}" class="w-full h-full object-cover">
                                         @endif
                                     </div>
                                     <div class="space-y-1 flex-1 min-w-0">

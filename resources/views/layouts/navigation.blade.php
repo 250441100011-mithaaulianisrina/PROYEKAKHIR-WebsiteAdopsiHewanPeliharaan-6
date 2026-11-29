@@ -108,9 +108,6 @@
                                     <a href="{{ route('petugas.applications.index') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition">
                                         📝 Review Permohonan Adopsi
                                     </a>
-                                    <a href="{{ route('petugas.type-requests.index') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition">
-                                        🏷️ Usulan Jenis Satwa
-                                    </a>
                                     <a href="{{ route('petugas.coordinations.index') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition">
                                         🚨 Koordinasi Satwa Mendesak
                                     </a>
@@ -141,9 +138,6 @@
                                     </a>
                                     <a href="{{ route('petugas.applications.index') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition">
                                         📝 Review Permohonan Adopsi
-                                    </a>
-                                    <a href="{{ route('petugas.type-requests.index') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition">
-                                        🏷️ Usulan Jenis Satwa
                                     </a>
                                     <a href="{{ route('petugas.coordinations.index') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition">
                                         🚨 Koordinasi Satwa Mendesak
@@ -334,7 +328,6 @@
                 @if (Auth::user()->hasAnyRole(['Super Admin', 'Petugas']))
                     <x-responsive-nav-link :href="route('announcement-reviews.index')" :active="request()->routeIs('announcement-reviews.*')" class="text-white">📋 Verifikasi Pengumuman</x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('petugas.applications.index')" :active="request()->routeIs('petugas.applications.*')" class="text-white">📝 Review Permohonan</x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('petugas.type-requests.index')" :active="request()->routeIs('petugas.type-requests.*')" class="text-white">🏷️ Usulan Jenis Satwa</x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('petugas.coordinations.index')" :active="request()->routeIs('petugas.coordinations.*')" class="text-white">🚨 Koordinasi Mitra</x-responsive-nav-link>
                 @endif
 

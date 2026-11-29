@@ -67,7 +67,7 @@
                     <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
                         <div class="w-20 h-20 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0 border border-stone-200">
                             @if ($primaryPhoto)
-                                <img src="{{ asset('storage/' . $primaryPhoto->photo_path) }}" alt="{{ $application->announcement->animal->name }}" class="w-full h-full object-cover">
+                                <img src="{{ $primaryPhoto?->photo_url ?? asset('images/category-dog.jpg') }}" alt="{{ $application->announcement->animal->name }}" class="w-full h-full object-cover">
                             @endif
                         </div>
                         <div class="space-y-1 flex-1">
@@ -164,7 +164,7 @@
                                             </span>
                                             <span class="text-[11px] text-stone-400">Diunggah: {{ $doc->created_at->format('d/m/Y H:i') }}</span>
                                         </div>
-                                        <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank"
+                                        <a href="{{ $doc->file_url }}" target="_blank"
                                            class="px-3 py-1.5 bg-[#0c1b3a] text-white text-xs font-semibold rounded-lg hover:bg-[#1d3b72] transition-all flex items-center gap-1">
                                             <span>Buka</span>
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
@@ -332,8 +332,8 @@
                                             title: 'Setujui Permohonan Adopsi?',
                                             message: 'Calon adopter {{ addslashes($application->applicant->name) }} akan disetujui dan diarahkan ke tahap serah terima satwa.',
                                             confirmText: 'Ya, Setujui Permohonan',
-                                            confirmClass: 'bg-[#0c1b3a] hover:bg-[#1d3b72]',
-                                            formId: 'form-approve-app'
+                                            confirmType: 'primary',
+                                            targetForm: '#form-approve-app'
                                         })"
                                         class="w-full py-2.5 px-4 bg-[#0c1b3a] hover:bg-[#1d3b72] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -364,8 +364,8 @@
                                             title: 'Tandai Sedang Ditinjau?',
                                             message: 'Status permohonan akan diubah menjadi Sedang Ditinjau.',
                                             confirmText: 'Tandai Ditinjau',
-                                            confirmClass: 'bg-blue-600 hover:bg-blue-700',
-                                            formId: 'form-review-app'
+                                            confirmType: 'primary',
+                                            targetForm: '#form-review-app'
                                         })"
                                         class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <span>Tandai Sedang Ditinjau</span>
@@ -397,8 +397,8 @@
                                             title: 'Kirim Permintaan Revisi?',
                                             message: 'Calon adopter akan menerima pemberitahuan untuk memperbaiki berkas permohonannya.',
                                             confirmText: 'Kirim Permintaan Revisi',
-                                            confirmClass: 'bg-amber-600 hover:bg-amber-700',
-                                            formId: 'form-revision-app'
+                                            confirmType: 'warning',
+                                            targetForm: '#form-revision-app'
                                         })"
                                         class="w-full py-2.5 px-4 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <span>Kirim Permintaan Revisi</span>
@@ -430,8 +430,8 @@
                                             title: 'Tolak Permohonan Adopsi?',
                                             message: 'Permohonan akan berstatus ditolak dan calon adopter tidak dapat melanjutkan adopsi satwa ini.',
                                             confirmText: 'Ya, Tolak Permohonan',
-                                            confirmClass: 'bg-rose-600 hover:bg-rose-700',
-                                            formId: 'form-reject-app'
+                                            confirmType: 'danger',
+                                            targetForm: '#form-reject-app'
                                         })"
                                         class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <span>Tolak Permohonan</span>

@@ -65,13 +65,12 @@ class AnnouncementController extends Controller
             });
         }
 
-        // Handle urgency filter — including combined 'urgent_all'
+        // Handle urgency filter — termasuk gabungan 'urgent_all' dan 'expired' berbasis deadline live (WIB)
         if ($urgency === 'urgent_all') {
-            $query->whereIn('urgency_level', ['urgent', 'very_urgent'])
-                  ->orderByRaw("CASE WHEN urgency_level = 'very_urgent' THEN 0 ELSE 1 END")
+            $query->filterUrgency('urgent_all')
                   ->orderBy('expires_at', 'asc');
         } elseif ($urgency !== 'all' && !empty($urgency)) {
-            $query->where('urgency_level', $urgency);
+            $query->filterUrgency($urgency);
         }
 
         if ($reviewStatus !== 'all' && !empty($reviewStatus)) {

@@ -191,7 +191,6 @@ class ComprehensiveAuditTest extends TestCase
             route('petugas.conversations.index'),
             route('announcement-reviews.index'),
             route('petugas.applications.index'),
-            route('petugas.type-requests.index'),
             route('petugas.coordinations.index'),
         ];
 
@@ -231,7 +230,6 @@ class ComprehensiveAuditTest extends TestCase
         $superAdminAllowed = array_merge($superAdminOnlyUrls, $sharedAuthUrls, [
             route('announcement-reviews.index'),
             route('petugas.applications.index'),
-            route('petugas.type-requests.index'),
             route('petugas.coordinations.index'),
             route('petugas.conversations.index'),
         ]);
@@ -323,11 +321,20 @@ class ComprehensiveAuditTest extends TestCase
         Storage::fake('public');
 
         // 1. Member A creates an animal + announcement
-        $photos = [
-            UploadedFile::fake()->image('p1.jpg'),
-            UploadedFile::fake()->image('p2.jpg'),
-            UploadedFile::fake()->image('p3.jpg'),
-        ];
+        $photos = [];
+        $colors = [[220, 80, 60], [60, 180, 90], [70, 110, 220]];
+        foreach ($colors as $idx => [$r, $g, $b]) {
+            $im = imagecreatetruecolor(120, 120);
+            $bg = imagecolorallocate($im, $r, $g, $b);
+            imagefill($im, 0, 0, $bg);
+            $fg = imagecolorallocate($im, 255 - $r, 255 - $g, 255 - $b);
+            imagefilledrectangle($im, 15 + ($idx * 25), 15, 55 + ($idx * 25), 95, $fg);
+            ob_start();
+            imagejpeg($im, null, 85);
+            $bytes = ob_get_clean();
+            imagedestroy($im);
+            $photos[] = UploadedFile::fake()->createWithContent('p' . ($idx + 1) . '.jpg', $bytes);
+        }
         $createRes = $this->actingAs($this->memberA)->post(route('member.animals.store'), [
             'animal_category_id' => $this->category->id,
             'animal_type_id' => $this->type->id,
@@ -339,6 +346,7 @@ class ComprehensiveAuditTest extends TestCase
             'vaccination_status' => 'complete',
             'sterilization_status' => 'sterilized',
             'photos' => $photos,
+            'photo_consent' => '1',
             'title' => 'Adopsi Oyen Si Manis',
             'story' => 'Oyen ditemukan dan dirawat dengan baik.',
             'adoption_reason' => 'Pemilik pindah ke luar negeri.',
@@ -370,6 +378,7 @@ class ComprehensiveAuditTest extends TestCase
             'health_condition' => 'Sehat dan lincah.',
             'vaccination_status' => 'complete',
             'sterilization_status' => 'sterilized',
+            'photo_consent' => '1',
             'title' => 'Adopsi Oyen Si Manis',
             'story' => 'Oyen ditemukan dan dirawat dengan baik.',
             'adoption_reason' => 'Pemilik pindah ke luar negeri.',
@@ -429,7 +438,7 @@ class ComprehensiveAuditTest extends TestCase
         $this->assertSame('approved', $application->fresh()->status);
         $handover = AdoptionHandover::where('adoption_application_id', $application->id)->firstOrFail();
 
-        // 10. Owner & Adopter confirm handover -> Completed & Announcement becomes adopted
+        // 10. Owner & Adopter confirm handover -> partially_confirmed; Staff validates -> Completed & Announcement becomes adopted
         $this->actingAs($this->memberA)->post(route('handovers.confirm-owner', $handover), [
             'notes' => 'Sudah diserahkan ke adopter.',
         ])->assertSessionHas('success');
@@ -439,7 +448,16 @@ class ComprehensiveAuditTest extends TestCase
             'notes' => 'Sudah diterima dengan baik.',
         ])->assertSessionHas('success');
 
+        // Masih partially_confirmed sebelum validasi akhir Petugas/Super Admin
+        $this->assertSame('partially_confirmed', $handover->fresh()->status);
+
+        // Petugas melakukan validasi akhir -> Resmi Teradopsi (completed)
+        $this->actingAs($this->petugas)->patch(route('handovers.staff-complete', $handover), [
+            'staff_notes' => 'Validasi akhir selesai.',
+        ])->assertSessionHas('success');
+
         $this->assertSame('completed', $handover->fresh()->status);
+        $this->assertSame($this->petugas->id, $handover->fresh()->staff_completed_by);
         $this->assertSame('adopted', $announcement->fresh()->publication_status);
 
         // 11. Appears in Member A & Member B adoption history

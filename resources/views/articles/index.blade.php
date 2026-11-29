@@ -108,7 +108,7 @@
                 <article class="af-featured-article af-reveal">
                     <div class="af-featured-media">
                         @if ($featuredArticle->thumbnail_path)
-                            <img src="{{ asset('storage/' . $featuredArticle->thumbnail_path) }}" alt="{{ $featuredArticle->title }}">
+                            <img src="{{ $featuredArticle->thumbnail_url }}" alt="{{ $featuredArticle->title }}">
                         @else
                             <div class="af-art-cover-fallback af-cover-featured">
                                 <div class="af-cover-pattern" aria-hidden="true"></div>
@@ -190,7 +190,7 @@
                         <article class="af-article-card {{ $paletteClass }} af-reveal" style="--reveal-delay: {{ ($index % 6) * 55 }}ms;">
                             <div class="af-article-thumb">
                                 @if ($art->thumbnail_path)
-                                    <img src="{{ asset('storage/' . $art->thumbnail_path) }}" alt="{{ $art->title }}" loading="lazy">
+                                    <img src="{{ $art->thumbnail_url }}" alt="{{ $art->title }}" loading="lazy">
                                 @else
                                     <div class="af-art-cover-fallback af-cover-{{ ($index % 6) + 1 }}">
                                         <div class="af-cover-pattern" aria-hidden="true"></div>

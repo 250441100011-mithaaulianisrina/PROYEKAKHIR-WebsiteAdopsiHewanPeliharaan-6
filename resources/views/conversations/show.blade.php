@@ -160,7 +160,7 @@
             <div class="flex items-start sm:items-center gap-4 min-w-0">
                 <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#CDB58F] bg-[#FFFDF8] shrink-0 shadow-md">
                     @if ($primaryPhoto)
-                        <img src="{{ asset('storage/' . $primaryPhoto->photo_path) }}" alt="{{ $animal->name ?? 'Satwa' }}" class="w-full h-full object-cover">
+                        <img src="{{ $primaryPhoto->photo_url }}" alt="{{ $animal->name ?? 'Satwa' }}" class="w-full h-full object-cover">
                     @elseif (!$animal)
                         <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#5b1834] to-[#7c2247] text-[#f3c87b]"><x-lucide-icon name="messages-square" size="30" /></div>
                     @else

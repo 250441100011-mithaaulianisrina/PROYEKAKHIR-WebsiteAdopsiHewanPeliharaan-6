@@ -124,13 +124,6 @@
                     'grad' => 'from-[#7a3a1e] to-[#9b4628]',
                 ],
                 [
-                    'count' => $alerts['pending_type_requests'],
-                    'label' => 'Usulan Jenis Satwa Baru',
-                    'route' => route('petugas.type-requests.index', ['status' => 'pending']),
-                    'icon' => 'tag',
-                    'grad' => 'from-[#311b47] to-[#5b3482]',
-                ],
-                [
                     'count' => $alerts['pending_handovers'],
                     'label' => 'Serah Terima Berlangsung',
                     'route' => route('handovers.index', ['status' => 'waiting_confirmation']),
@@ -203,13 +196,6 @@
                 <p class="text-[11px] font-bold uppercase tracking-wider text-rose-100">Koordinasi (7 Hari)</p>
                 <p class="text-2xl font-bold font-serif mt-1">{{ $stats['recent_coordinations'] }}</p>
                 <p class="text-[11px] text-rose-100/85 mt-1.5 font-semibold">{{ $stats['active_partners'] }} mitra aktif</p>
-            </a>
-
-            <a href="{{ route('petugas.categories.index') }}"
-               class="rounded-2xl p-4 bg-gradient-to-br from-[#311b47] to-[#5b3482] af-shimmer-card af-glow-plum text-white border border-purple-300/30 hover:-translate-y-1 transition-all duration-200">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-purple-200">Usulan Jenis Satwa</p>
-                <p class="text-2xl font-bold font-serif mt-1">{{ $stats['pending_type_requests'] }}</p>
-                <p class="text-[11px] text-purple-100/85 mt-1.5 font-semibold">Menunggu review</p>
             </a>
 
             <a href="{{ route('petugas.reports.index') }}"

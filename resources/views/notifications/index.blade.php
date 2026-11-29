@@ -197,7 +197,12 @@
                         {{-- TOMBOL AKSI --}}
                         <div class="flex shrink-0 flex-wrap gap-2 sm:justify-end">
 
-                            @if (($data['type'] ?? '') === 'new_message' && !empty($data['conversation_id']))
+                            @if (!empty($data['action_url']))
+                                <a href="{{ $data['action_url'] }}"
+                                   class="rounded-lg px-3 py-2 text-xs font-bold transition {{ $convBtn }}">
+                                    {{ $data['action_label'] ?? 'Lihat Detail' }}
+                                </a>
+                            @elseif (($data['type'] ?? '') === 'new_message' && !empty($data['conversation_id']))
                                 @if (in_array((int) $data['conversation_id'], $existingConversationIds ?? [], true))
                                     <a href="{{ route('conversations.show', $data['conversation_id']) }}"
                                        class="rounded-lg px-3 py-2 text-xs font-bold transition {{ $convBtn }}">

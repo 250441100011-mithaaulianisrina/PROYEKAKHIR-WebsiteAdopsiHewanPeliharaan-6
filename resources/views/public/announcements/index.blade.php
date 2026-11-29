@@ -273,6 +273,10 @@
         background: #b94d43;
     }
 
+    .catalog-urgency.expired {
+        background: #4b5563;
+    }
+
     .catalog-fav-btn {
         position: absolute;
         top: 12px;
@@ -658,7 +662,7 @@
                 <div class="catalog-filter-field">
                     <label for="urgency">TINGKAT URGENSI</label>
                     <select name="urgency" id="urgency">
-                        <option value="">Semua tingkat urgensi</option>
+                        <option value="">Semua Urgensi</option>
                         <option value="normal" @selected(($filters['urgency'] ?? '') == 'normal')>
                             Normal
                         </option>
@@ -667,6 +671,12 @@
                         </option>
                         <option value="very_urgent" @selected(($filters['urgency'] ?? '') == 'very_urgent')>
                             Sangat Mendesak
+                        </option>
+                        <option value="urgent_all" @selected(($filters['urgency'] ?? '') == 'urgent_all')>
+                            Mendesak + Sangat Mendesak
+                        </option>
+                        <option value="expired" @selected(($filters['urgency'] ?? '') == 'expired')>
+                            Terlewati
                         </option>
                     </select>
                 </div>

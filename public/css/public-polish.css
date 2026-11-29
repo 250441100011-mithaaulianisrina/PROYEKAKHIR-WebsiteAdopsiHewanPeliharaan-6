@@ -772,6 +772,19 @@
 
 .af-home-edu-card .af-home-edu-thumb {
     position: relative;
+    width: 100%;
+    align-self: stretch;
+    flex-shrink: 0;
+    height: 205px;
+    overflow: hidden;
+}
+
+.af-home-edu-card .af-home-edu-thumb img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    display: block;
 }
 
 .education-card .af-home-edu-btn {

@@ -16,12 +16,7 @@
     $primaryPhoto = $photos->firstWhere('is_primary', true)
         ?? $photos->first();
 
-    $photoUrl = function ($path) {
-        if (!$path) return null;
-        return \Illuminate\Support\Str::startsWith($path, ['http://', 'https://'])
-            ? $path
-            : asset('storage/' . ltrim($path, '/'));
-    };
+    $photoUrl = fn ($path) => \App\Support\MediaUrl::animal($path);
 
     $age = $animal?->age_description;
 
@@ -39,30 +34,35 @@
         }
     }
 
-    $urgency = $announcement->urgency_level;
-
-    $urgencyLabel = match ($urgency) {
-        'urgent' => 'Mendesak',
-        'very_urgent' => 'Sangat Mendesak',
-        default => 'Normal',
-    };
+    $urgency = $announcement->computedUrgencyStatus();
+    $urgencyLabel = $announcement->computedUrgencyLabel();
 
     $urgencyClass = match ($urgency) {
+        'expired' => 'expired',
         'urgent' => 'urgent',
         'very_urgent' => 'very-urgent',
         default => '',
     };
 
+    $urgencyInlineStyle = match ($urgency) {
+        'expired' => 'background:#4b5563;color:#ffffff;',
+        'urgent' => 'background:#d97706;color:#ffffff;',
+        'very_urgent' => 'background:#b91c1c;color:#ffffff;',
+        default => 'background:#2d6a4f;color:#ffffff;',
+    };
+
     $vaccinationLabel = match ($animal?->vaccination_status) {
         'complete' => 'Sudah Vaksin Lengkap',
-        'partial' => 'Vaksin Sebagian',
+        'incomplete', 'partial' => 'Belum / Vaksin Sebagian',
         'not_vaccinated' => 'Belum Vaksin',
+        'unknown' => 'Belum Diketahui',
         default => $animal?->vaccination_status ?: 'Belum diinformasikan',
     };
 
     $sterilizationLabel = match ($animal?->sterilization_status) {
         'sterilized' => 'Sudah Steril',
         'not_sterilized' => 'Belum Steril',
+        'unknown' => 'Belum Diketahui',
         default => $animal?->sterilization_status ?: 'Belum diinformasikan',
     };
 
@@ -80,18 +80,19 @@
     $deadlineWib = $announcement->deadlineAtWib();
     $deadlineStatus = $announcement->deadlineStatus();
     $daysLeftWib = $announcement->daysUntilDeadlineWib();
+    $daysLeftClamped = $announcement->remainingDaysClampedWib();
     $deadlineBadgeText = match ($deadlineStatus) {
-        'expired' => 'Pengumuman Berakhir',
-        'urgent' => 'Sangat Dekat',
-        'warning' => 'Mendekati Batas Waktu (H-5)',
-        'safe' => 'Aktif & Masih Lama',
+        'expired' => 'Terlewati (Sisa 0 hari)',
+        'urgent' => 'Sangat Dekat (Sisa ' . $daysLeftClamped . ' hari)',
+        'warning' => 'Mendekati Batas Waktu (H-' . $daysLeftClamped . ')',
+        'safe' => 'Aktif (Sisa ' . $daysLeftClamped . ' hari)',
         default => 'Belum Ditentukan',
     };
     $initialSummary = match (true) {
         !$deadlineWib => 'Batas waktu pengumuman belum ditentukan oleh pengelola.',
-        $daysLeftWib < 0 => 'Pengumuman telah berakhir pada ' . $deadlineWib->translatedFormat('d F Y') . ' WIB.',
-        $daysLeftWib === 0 => 'Berakhir hari ini (' . $deadlineWib->translatedFormat('d F Y') . ' pukul ' . $deadlineWib->format('H:i') . ' WIB).',
-        default => 'Pengumuman ini akan berakhir dalam ' . $daysLeftWib . ' hari.',
+        $daysLeftWib < 0 => 'Deadline telah terlewati pada ' . $deadlineWib->translatedFormat('d F Y') . ' WIB (Sisa 0 hari).',
+        $daysLeftWib === 0 => 'Berakhir hari ini (' . $deadlineWib->translatedFormat('d F Y') . ' pukul ' . $deadlineWib->format('H:i') . ' WIB) • Sisa 0 hari.',
+        default => 'Pengumuman ini akan berakhir dalam ' . $daysLeftClamped . ' hari.',
     };
 @endphp
 
@@ -202,7 +203,7 @@
                         <span>{{ $categoryName }} • {{ $typeName }}</span>
                     </span>
 
-                    <span class="af-detail-badge af-badge-urgency {{ $urgencyClass }}">
+                    <span class="af-detail-badge af-badge-urgency {{ $urgencyClass }}" style="{{ $urgencyInlineStyle }}">
                         <x-lucide-icon name="alert-triangle" size="14" />
                         <span>{{ $urgencyLabel }}</span>
                     </span>
@@ -301,13 +302,13 @@
                     <p class="af-info-prose">{{ $announcement->adoption_reason ?: 'Belum ada informasi alasan adopsi.' }}</p>
                 </div>
 
-                {{-- 5. PERSYARATAN ADOPSI (DUSTY BLUE) --}}
+                {{-- 5. KETENTUAN & SYARAT ADOPTER (DUSTY BLUE) --}}
                 <div class="af-info-card af-card-blue">
                     <div class="af-info-card-head">
                         <span class="af-info-icon"><x-lucide-icon name="clipboard-check" size="18" /></span>
-                        <h2>Persyaratan Adopsi</h2>
+                        <h2>Ketentuan &amp; Syarat Adopter</h2>
                     </div>
-                    <p class="af-info-prose">{{ $announcement->adoption_requirements ?: 'Silakan ikuti prosedur pemeriksaan calon adopter bersama petugas AnimalFriends.' }}</p>
+                    <p class="af-info-prose" style="white-space: pre-line;">{{ $announcement->adoption_requirements ?: 'Silakan ikuti prosedur pemeriksaan calon adopter bersama petugas AnimalFriends.' }}</p>
                 </div>
 
                 {{-- 6. INFORMASI PENGUNGGAH (MUTED TERRACOTTA) --}}
@@ -360,6 +361,13 @@
                     <p class="af-countdown-summary" id="countdownSummary">
                         {{ $initialSummary }}
                     </p>
+
+                    @if ($urgency === 'expired' && $announcement->publication_status !== 'adopted')
+                        <div style="margin-top:12px;padding:14px 16px;border-radius:12px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-size:13px;line-height:1.55;">
+                            <strong style="display:block;margin-bottom:4px;">Status: Terlewati — Menunggu Konfirmasi Pemilik</strong>
+                            Pengumuman adopsi ini telah melewati batas waktu yang ditentukan. Saat ini tim AnimalFriends sedang menunggu konfirmasi dari pemilik mengenai ketersediaan hewan. Ada kemungkinan hewan telah diadopsi atau tidak lagi tersedia melalui pihak lain di luar AnimalFriends. Oleh karena itu, ketersediaan hewan belum dapat dipastikan. Silakan tunggu konfirmasi lebih lanjut sebelum mengajukan permohonan adopsi.
+                        </div>
+                    @endif
 
                     @if ($deadlineWib)
                         <div class="af-countdown-grid" id="countdownGrid" aria-live="polite">
