@@ -76,7 +76,7 @@
                             <tr class="hover:bg-[#fcfaf5]/70 transition">
                                 <td class="px-4 py-3.5">
                                     <div class="flex items-center gap-3">
-                                        <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}" class="w-11 h-11 rounded-xl object-cover border border-stone-200 shrink-0 bg-stone-50">
+                                        <x-partner-initials :name="$partner->name" size="md" shape="rounded-xl" />
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5">
                                                 <p class="font-bold text-[#1e2d26] truncate max-w-[200px]">{{ $partner->name }}</p>
@@ -84,7 +84,15 @@
                                                     <x-lucide-icon name="shield-check" size="14" class="text-emerald-600 shrink-0" />
                                                 @endif
                                             </div>
-                                            <p class="text-[11px] text-stone-400 truncate max-w-[200px]">PIC: {{ $partner->contact_person }}</p>
+                                            @if (filled($partner->contact_person))
+                                                <p class="text-[11px] text-stone-500 truncate max-w-[220px]" title="PIC: {{ $partner->contact_person }}">
+                                                    PIC: <span class="font-medium text-stone-700">{{ $partner->contact_person }}</span>
+                                                </p>
+                                            @else
+                                                <p class="text-[11px] text-stone-400 italic truncate max-w-[220px]">
+                                                    PIC: Belum tersedia
+                                                </p>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
