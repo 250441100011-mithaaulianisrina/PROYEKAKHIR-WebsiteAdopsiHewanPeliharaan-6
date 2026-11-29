@@ -1,2 +1,9 @@
+
 *
 !.gitignore
+
+!animals/
+!animals/**
+
+!articles/
+!articles/**
