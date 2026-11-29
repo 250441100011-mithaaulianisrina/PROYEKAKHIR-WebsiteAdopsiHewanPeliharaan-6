@@ -22,6 +22,7 @@ class AnnouncementReviewController extends Controller
     {
         $status = $request->query('status', 'pending');
         $search = $request->query('q');
+        $urgency = $request->query('urgency', 'all');
 
         $query = AdoptionAnnouncement::with([
             'animal.user',
@@ -32,6 +33,13 @@ class AnnouncementReviewController extends Controller
 
         if ($status !== 'all') {
             $query->where('review_status', $status);
+        }
+
+        if ($urgency === 'urgent_all') {
+            $query->filterUrgency('urgent_all')
+                ->orderBy('expires_at', 'asc');
+        } elseif ($urgency !== 'all' && !empty($urgency)) {
+            $query->filterUrgency($urgency);
         }
 
         if (!empty($search)) {
@@ -60,7 +68,7 @@ class AnnouncementReviewController extends Controller
             'all' => AdoptionAnnouncement::count(),
         ];
 
-        return view('announcements.review.index', compact('announcements', 'status', 'search', 'counts'));
+        return view('announcements.review.index', compact('announcements', 'status', 'search', 'urgency', 'counts'));
     }
 
     /**
@@ -92,6 +100,12 @@ class AnnouncementReviewController extends Controller
             $announcement = AdoptionAnnouncement::with('animal.user')
                 ->lockForUpdate()
                 ->findOrFail($announcement->id);
+
+            if ($announcement->publication_status === 'adopted') {
+                throw ValidationException::withMessages([
+                    'announcement' => 'Pengumuman ini sudah berstatus Resmi Teradopsi dan tidak dapat diubah.',
+                ]);
+            }
 
             if ($announcement->review_status === 'approved') {
                 throw ValidationException::withMessages([
@@ -168,6 +182,18 @@ class AnnouncementReviewController extends Controller
                 ->lockForUpdate()
                 ->findOrFail($announcement->id);
 
+            if ($announcement->publication_status === 'adopted') {
+                throw ValidationException::withMessages([
+                    'announcement' => 'Pengumuman ini sudah berstatus Resmi Teradopsi dan tidak dapat ditolak.',
+                ]);
+            }
+
+            if ($announcement->review_status === 'rejected') {
+                throw ValidationException::withMessages([
+                    'announcement' => 'Pengumuman ini sudah ditolak sebelumnya.',
+                ]);
+            }
+
             $oldStatus = "{$announcement->review_status} / {$announcement->publication_status}";
 
             $announcement->update([
@@ -236,6 +262,18 @@ class AnnouncementReviewController extends Controller
             $announcement = AdoptionAnnouncement::with('animal.user')
                 ->lockForUpdate()
                 ->findOrFail($announcement->id);
+
+            if ($announcement->publication_status === 'adopted') {
+                throw ValidationException::withMessages([
+                    'announcement' => 'Pengumuman ini sudah berstatus Resmi Teradopsi dan tidak dapat diminta revisi.',
+                ]);
+            }
+
+            if ($announcement->review_status === 'revision_requested') {
+                throw ValidationException::withMessages([
+                    'announcement' => 'Permintaan perbaikan untuk pengumuman ini sudah dikirim sebelumnya.',
+                ]);
+            }
 
             $oldStatus = "{$announcement->review_status} / {$announcement->publication_status}";
 
@@ -334,8 +372,11 @@ class AnnouncementReviewController extends Controller
 
             $locked->update([
                 'expires_at' => $newDeadlineApp,
+                'urgency_level' => AdoptionAnnouncement::calculateUrgencyStatus($newDeadlineApp),
                 'h5_notified_at' => null,
                 'h5_notified_deadline' => null,
+                'expired_notified_at' => null,
+                'expired_notified_deadline' => null,
             ]);
 
             AnnouncementChangeHistory::create([
@@ -385,73 +426,6 @@ class AnnouncementReviewController extends Controller
      */
     public function updateUrgency(Request $request, AdoptionAnnouncement $announcement)
     {
-        $validated = $request->validate([
-            'urgency_level' => ['required', Rule::in(['normal', 'urgent', 'very_urgent'])],
-            'reason' => ['required', 'string', 'min:5', 'max:1000'],
-        ], [
-            'reason.required' => 'Alasan perubahan urgensi wajib diisi.',
-            'reason.min' => 'Alasan perubahan urgensi minimal 5 karakter.',
-        ]);
-
-        if ($announcement->urgency_level === $validated['urgency_level']) {
-            return $this->noChangesRedirect(null, 'Tingkat urgensi sudah sama dengan pilihan saat ini. Tidak ada perubahan yang dilakukan.');
-        }
-
-        $urgencyNames = [
-            'normal' => 'Normal',
-            'urgent' => 'Mendesak',
-            'very_urgent' => 'Sangat Mendesak',
-        ];
-
-        $locked = DB::transaction(function () use ($announcement, $validated, $urgencyNames) {
-            $locked = AdoptionAnnouncement::with('animal.user')
-                ->lockForUpdate()
-                ->findOrFail($announcement->id);
-
-            $oldLabel = $urgencyNames[$locked->urgency_level] ?? $locked->urgency_level;
-            $newLabel = $urgencyNames[$validated['urgency_level']] ?? $validated['urgency_level'];
-
-            $locked->update([
-                'urgency_level' => $validated['urgency_level'],
-            ]);
-
-            AnnouncementChangeHistory::create([
-                'adoption_announcement_id' => $locked->id,
-                'changed_by' => auth()->id(),
-                'change_type' => 'urgency',
-                'old_value' => $oldLabel,
-                'new_value' => $newLabel,
-                'reason' => trim($validated['reason']),
-                'owner_approved' => false,
-            ]);
-
-            ActivityLog::record(
-                'announcement_urgency_updated',
-                "Mengubah urgensi pengumuman '{$locked->animal->name}' dari {$oldLabel} menjadi {$newLabel}",
-                $locked,
-                [
-                    'old_urgency' => $oldLabel,
-                    'new_urgency' => $newLabel,
-                    'reason' => trim($validated['reason']),
-                ]
-            );
-
-            return $locked;
-        });
-
-        try {
-            $newLabel = $urgencyNames[$validated['urgency_level']] ?? $validated['urgency_level'];
-            $locked->animal->user?->notify(
-                new AnnouncementStatusNotification(
-                    $locked,
-                    'urgency_updated',
-                    "Urgensi diubah menjadi {$newLabel}. Alasan: " . trim($validated['reason'])
-                )
-            );
-        } catch (\Throwable $e) {
-            // notification fallback
-        }
-
-        return back()->with('success', 'Tingkat urgensi pengumuman berhasil diperbarui dan dicatat dalam riwayat.');
+        abort(403, 'Tingkat urgensi dihitung secara otomatis oleh sistem berdasarkan tanggal deadline dan tidak dapat diubah secara manual.');
     }
 }

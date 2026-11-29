@@ -21,19 +21,25 @@
         }
     }
 
-    $urgency = $announcement->urgency_level;
-
-    $urgencyLabel = match ($urgency) {
-        'urgent' => 'Mendesak',
-        'very_urgent' => 'Sangat Mendesak',
-        default => 'Normal',
-    };
+    $urgency = $announcement->computedUrgencyStatus();
+    $urgencyLabel = $announcement->computedUrgencyLabel();
 
     $urgencyClass = match ($urgency) {
+        'expired' => 'expired',
         'urgent' => 'urgent',
         'very_urgent' => 'very-urgent',
         default => '',
     };
+
+    $urgencyStyle = match ($urgency) {
+        'expired' => 'background:#4b5563;color:#ffffff;',
+        'urgent' => 'background:#d97706;color:#ffffff;',
+        'very_urgent' => 'background:#b91c1c;color:#ffffff;',
+        default => 'background:#2d6a4f;color:#ffffff;',
+    };
+
+    $deadlineWib = $announcement->deadlineAtWib();
+    $remainingDays = $announcement->remainingDaysClampedWib();
 
     $categoryName = $animal?->animalType?->animalCategory?->name
         ?? 'Hewan';
@@ -69,7 +75,7 @@
                 Sudah Diadopsi
             </span>
         @else
-            <span class="catalog-urgency {{ $urgencyClass }}">
+            <span class="catalog-urgency {{ $urgencyClass }}" style="{{ $urgencyStyle }}">
                 {{ $urgencyLabel }}
             </span>
         @endif
@@ -146,6 +152,19 @@
             <x-lucide-icon name="map-pin" size="13" />
             <span>{{ $location ?: 'Lokasi belum tersedia' }}</span>
         </div>
+
+        @if ($deadlineWib && $announcement->publication_status !== 'adopted')
+            <div style="margin-top:8px;font-size:11px;color:#4b5563;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span>Deadline: <strong>{{ $deadlineWib->translatedFormat('d M Y') }}</strong></span>
+                <span>Sisa: <strong>{{ $remainingDays }} hari</strong></span>
+            </div>
+        @endif
+
+        @if ($urgency === 'expired' && $announcement->publication_status !== 'adopted')
+            <div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f3f4f6;border:1px solid #d1d5db;color:#374151;font-size:11px;line-height:1.45;">
+                <strong>Terlewati:</strong> Deadline telah terlewati. Menunggu konfirmasi pemilik mengenai ketersediaan hewan.
+            </div>
+        @endif
 
         <a
             href="{{ route('public.announcements.show', $announcement->slug) }}"

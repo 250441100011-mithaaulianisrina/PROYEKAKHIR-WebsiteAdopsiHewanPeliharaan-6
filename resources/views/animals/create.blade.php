@@ -286,18 +286,18 @@
                     {{-- Custom Animal Type (Muncul jika pilih 'Lainnya') --}}
                     <div x-show="isCustomType" x-transition>
                         <label for="custom_animal_type" class="block text-sm font-semibold text-amber-800 mb-1.5">
-                            Tuliskan Nama Jenis Hewan Baru <span class="text-rose-600">*</span>
+                            Nama Jenis Hewan <span class="text-rose-600">*</span>
                         </label>
                         <input
                             type="text"
                             name="custom_animal_type"
                             id="custom_animal_type"
                             value="{{ old('custom_animal_type') }}"
-                            placeholder="Contoh: Iguana Hijau / Landak Mini"
+                            placeholder="Contoh: Sun Conure / Iguana Hijau / Landak Mini"
                             class="w-full rounded-xl border-amber-300 bg-amber-50/40 focus:border-amber-600 focus:ring-amber-600 text-sm shadow-sm"
                         >
                         <p class="text-[11px] text-amber-700 mt-1">
-                            ℹ️ Permintaan jenis baru ini akan diperiksa terlebih dahulu oleh Petugas sesuai kebijakan platform.
+                            ℹ️ Nama jenis hewan ini akan ditampilkan pada pengumuman adopsi dan langsung masuk ke antrean verifikasi Petugas.
                         </p>
                         @error('custom_animal_type')
                             <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -680,24 +680,16 @@
                             @enderror
                         </div>
 
-                        {{-- Tingkat Urgensi Adopsi --}}
-                        <div>
-                            <label for="urgency_level" class="block text-sm font-semibold text-gray-800 mb-1.5">
-                                Tingkat Urgensi <span class="text-rose-600">*</span>
-                            </label>
-                            <select
-                                name="urgency_level"
-                                id="urgency_level"
-                                required
-                                class="w-full rounded-xl border-gray-300 focus:border-[#9d174d] focus:ring-[#9d174d] text-sm shadow-sm"
-                            >
-                                <option value="normal" {{ old('urgency_level') === 'normal' ? 'selected' : '' }}>🟢 Normal (Santai)</option>
-                                <option value="urgent" {{ old('urgency_level') === 'urgent' ? 'selected' : '' }}>🟡 Mendesak (Perlu segera diadopsi)</option>
-                                <option value="very_urgent" {{ old('urgency_level') === 'very_urgent' ? 'selected' : '' }}>🔴 Sangat Mendesak (Darurat/Tenggat Singkat)</option>
-                            </select>
-                            @error('urgency_level')
-                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                            @enderror
+                        {{-- Keterangan Status Urgensi Otomatis --}}
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950 space-y-1">
+                            <p class="font-bold flex items-center gap-1.5">
+                                <x-lucide-icon name="sparkles" size="14" class="text-amber-700" />
+                                <span>Status Urgensi Otomatis</span>
+                            </p>
+                            <p class="text-[11px] leading-relaxed text-amber-900">
+                                Status urgensi ditentukan otomatis oleh sistem berdasarkan jarak tanggal deadline:
+                                <strong>&gt; 21 hari = Normal</strong>, <strong>15–21 hari = Mendesak</strong>, <strong>0–14 hari = Sangat Mendesak</strong>.
+                            </p>
                         </div>
                     </div>
 

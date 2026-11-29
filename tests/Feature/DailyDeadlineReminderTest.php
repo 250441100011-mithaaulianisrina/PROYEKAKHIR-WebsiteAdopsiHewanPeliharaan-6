@@ -183,12 +183,18 @@ class DailyDeadlineReminderTest extends TestCase
         $this->at(12, 4, 8);
         $this->runReminders();
 
-        $this->assertSame([], $this->titles($this->admin));
+        // Notifikasi Terlewati dikirim tepat satu kali saat melewati deadline
+        $this->assertSame(['Deadline Terlewati'], $this->titles($this->admin));
+
+        // Menjalankan ulang tidak mengirim duplikat
+        $this->runReminders();
+        $this->assertSame(['Deadline Terlewati'], $this->titles($this->admin));
     }
 
     public function test_normal_urgency_announcements_are_not_reminded(): void
     {
-        $this->makeAnnouncement('normal');
+        // Deadline > 21 hari (Normal) tidak dikirimi pengingat H-5..H-0
+        $this->makeAnnouncement('normal', Carbon::create(2027, 1, 15, 23, 59, 59, self::TZ));
 
         $this->at(11, 29);
         $this->runReminders();

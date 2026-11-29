@@ -83,6 +83,7 @@
                     <option value="urgent" @selected($urgency === 'urgent')>Mendesak</option>
                     <option value="very_urgent" @selected($urgency === 'very_urgent')>Sangat Mendesak</option>
                     <option value="urgent_all" @selected($urgency === 'urgent_all')>Mendesak + Sangat Mendesak</option>
+                    <option value="expired" @selected($urgency === 'expired')>Terlewati</option>
                 </select>
 
                 <select name="review_status" class="text-xs rounded-xl bg-[#0f1933] border border-white/20 text-white focus:border-[#f3c87b] focus:ring-[#f3c87b]">

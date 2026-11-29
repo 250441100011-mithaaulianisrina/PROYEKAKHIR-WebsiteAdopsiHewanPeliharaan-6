@@ -306,15 +306,19 @@
                         $animal = $announcement->animal;
                         $primaryPhoto = $animal?->photos->firstWhere('is_primary', true) ?? $animal?->photos->first();
                         $photoSrc = $primaryPhoto?->photo_url;
-                        $urgencyLabel = match ($announcement->urgency_level) {
-                            'urgent' => 'Mendesak',
-                            'very_urgent' => 'Sangat Mendesak',
-                            default => 'Normal',
-                        };
-                        $urgencyClass = match ($announcement->urgency_level) {
+                        $urgency = $announcement->computedUrgencyStatus();
+                        $urgencyLabel = $announcement->computedUrgencyLabel();
+                        $urgencyClass = match ($urgency) {
+                            'expired' => 'expired',
                             'urgent' => 'urgent',
                             'very_urgent' => 'very-urgent',
                             default => '',
+                        };
+                        $urgencyStyle = match ($urgency) {
+                            'expired' => 'background:#4b5563;color:#ffffff;',
+                            'urgent' => 'background:#d97706;color:#ffffff;',
+                            'very_urgent' => 'background:#b91c1c;color:#ffffff;',
+                            default => 'background:#2d6a4f;color:#ffffff;',
                         };
                         $categoryName = $animal?->animalType?->animalCategory?->name ?? 'Hewan';
                         $typeName = $animal?->animalType?->name ?? 'Umum';
@@ -333,7 +337,7 @@
                                     <x-cute-animal-svg name="paw-heart" size="44" />
                                 </div>
                             @endif
-                            <span class="home-pet-badge {{ $urgencyClass }}">{{ $urgencyLabel }}</span>
+                            <span class="home-pet-badge {{ $urgencyClass }}" style="{{ $urgencyStyle }}">{{ $urgencyLabel }}</span>
                         </div>
                         <div class="home-pet-body">
                             <span class="af-pet-corner-paw" aria-hidden="true">
@@ -719,10 +723,18 @@
                             'images/category-dog.jpg',
                         ];
                         $thumbSrc = $article->thumbnail_url;
+                        $thumbFocusMap = [
+                            20 => 'center 45%',
+                            6 => 'center 28%',
+                            14 => 'center 35%',
+                            2 => 'center 25%',
+                            18 => 'center 25%',
+                        ];
+                        $thumbObjectPosition = $thumbFocusMap[$article->id] ?? 'center 35%';
                     @endphp
                     <article class="education-card af-home-edu-card af-edu-theme-{{ ($idx % 3) + 1 }}">
                         <div class="af-home-edu-thumb">
-                            <img src="{{ $thumbSrc }}" alt="{{ $article->title }}" loading="lazy">
+                            <img src="{{ $thumbSrc }}" alt="{{ $article->title }}" loading="lazy" style="object-position: {{ $thumbObjectPosition }};">
                             <span class="af-home-edu-cat">
                                 <x-lucide-icon :name="$catIcon" size="12" />
                                 <span>{{ strtoupper($article->category ?? 'ARTIKEL') }}</span>

@@ -42,7 +42,7 @@ class AnimalApiController extends Controller
         }
 
         if ($request->filled('urgensi')) {
-            $query->where('urgency_level', $request->urgensi);
+            $query->filterUrgency($request->urgensi);
         }
 
         if ($request->filled('q')) {

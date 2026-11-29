@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             AnimalCategorySeeder::class,
             PartnerSeeder::class,
             AnimalSeeder::class,
+            CustomAnimalAnnouncementSeeder::class,
             ArticleSeeder::class,
             FaqSeeder::class,
         ]);

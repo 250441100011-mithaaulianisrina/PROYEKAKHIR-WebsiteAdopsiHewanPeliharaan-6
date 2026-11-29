@@ -18,13 +18,21 @@
                 </div>
             </div>
 
+            @php
+                $computedUrgency = $announcement->computedUrgencyStatus();
+            @endphp
             <div class="flex items-center gap-2">
-                @if ($announcement->urgency_level === 'very_urgent')
+                @if ($computedUrgency === 'expired')
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gray-600 text-white shadow-sm">
+                        <x-lucide-icon name="clock" size="13" />
+                        <span>Terlewati</span>
+                    </span>
+                @elseif ($computedUrgency === 'very_urgent')
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-700 text-white shadow-sm">
                         <x-lucide-icon name="alert-octagon" size="13" />
                         <span>Prioritas Sangat Mendesak</span>
                     </span>
-                @elseif ($announcement->urgency_level === 'urgent')
+                @elseif ($computedUrgency === 'urgent')
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-[#193027] shadow-sm">
                         <x-lucide-icon name="alert-triangle" size="13" />
                         <span>Prioritas Mendesak</span>
@@ -108,7 +116,14 @@
                             </div>
                             <div class="p-3 bg-stone-50 rounded-xl border border-stone-100">
                                 <span class="text-[11px] font-medium text-stone-500 uppercase tracking-wider block">Jenis / Ras</span>
-                                <span class="text-sm font-bold text-stone-800">{{ $announcement->animal->animalType->name ?? '-' }}</span>
+                                <span class="text-sm font-bold text-stone-800">
+                                    {{ ($announcement->animal->animalType->name ?? null) === 'Lainnya' && !empty($announcement->animal->breed) ? $announcement->animal->breed : ($announcement->animal->animalType->name ?? '-') }}
+                                </span>
+                                @if (($announcement->animal->animalType->name ?? null) === 'Lainnya' && !empty($announcement->animal->breed))
+                                    <span class="text-[11px] text-amber-700 font-medium block mt-0.5">Jenis kustom (Lainnya)</span>
+                                @elseif (!empty($announcement->animal->breed))
+                                    <span class="text-xs text-stone-500 block mt-0.5">{{ $announcement->animal->breed }}</span>
+                                @endif
                             </div>
                             <div class="p-3 bg-stone-50 rounded-xl border border-stone-100">
                                 <span class="text-[11px] font-medium text-stone-500 uppercase tracking-wider block">Kelamin</span>
@@ -239,6 +254,11 @@
                             {{ session('success') }}
                         </div>
                     @endif
+                    @if (session('error'))
+                        <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">
+                            {{ session('error') }}
+                        </div>
+                    @endif
                     @if ($errors->any())
                         <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 space-y-1">
                             @foreach ($errors->all() as $err)
@@ -333,8 +353,8 @@
                                             title: 'Setujui Pengumuman Adopsi?',
                                             message: 'Pengumuman untuk {{ addslashes($announcement->animal->name) }} akan langsung tayang di katalog publik AnimalFriends.',
                                             confirmText: 'Ya, Setujui & Terbitkan',
-                                            confirmClass: 'bg-[#1b4d3e] hover:bg-[#143d31]',
-                                            formId: 'form-approve'
+                                            confirmType: 'primary',
+                                            targetForm: '#form-approve'
                                         })"
                                         class="w-full py-2.5 px-4 bg-[#1b4d3e] hover:bg-[#143d31] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -366,8 +386,8 @@
                                             title: 'Kirim Permintaan Perbaikan?',
                                             message: 'Pemilik satwa akan diminta memperbarui informasi pengumuman ini sesuai catatan yang Anda tulis.',
                                             confirmText: 'Kirim Permintaan Revisi',
-                                            confirmClass: 'bg-amber-600 hover:bg-amber-700',
-                                            formId: 'form-revision'
+                                            confirmType: 'warning',
+                                            targetForm: '#form-revision'
                                         })"
                                         class="w-full py-2.5 px-4 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
@@ -399,8 +419,8 @@
                                             title: 'Konfirmasi Penolakan Pengumuman',
                                             message: 'Tindakan ini akan menolak pengumuman dan menghentikan proses adopsi untuk pengajuan ini. Lanjutkan?',
                                             confirmText: 'Ya, Tolak Pengumuman',
-                                            confirmClass: 'bg-rose-600 hover:bg-rose-700',
-                                            formId: 'form-reject'
+                                            confirmType: 'danger',
+                                            targetForm: '#form-reject'
                                         })"
                                         class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>

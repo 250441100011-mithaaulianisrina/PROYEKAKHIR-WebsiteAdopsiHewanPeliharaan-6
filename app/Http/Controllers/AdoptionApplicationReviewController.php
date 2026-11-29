@@ -7,9 +7,11 @@ use App\Models\AdoptionApplication;
 use App\Models\AdoptionHandover;
 use App\Models\AdoptionStatusHistory;
 use App\Notifications\AdoptionApplicationNotification;
+use App\Notifications\AdoptionHandoverNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AdoptionApplicationReviewController extends Controller
 {
@@ -107,11 +109,48 @@ class AdoptionApplicationReviewController extends Controller
             return $this->noChangesRedirect();
         }
 
-        DB::transaction(function () use ($application, $validated) {
-            $lockedApp = AdoptionApplication::lockForUpdate()->findOrFail($application->id);
+        $createdHandover = null;
+        $wasAlreadyApproved = false;
+
+        DB::transaction(function () use ($application, $validated, &$createdHandover, &$wasAlreadyApproved) {
+            $lockedApp = AdoptionApplication::with(['announcement.animal', 'applicant'])
+                ->lockForUpdate()
+                ->findOrFail($application->id);
             $oldStatus = $lockedApp->status;
             $newStatus = $validated['status'];
             $notes = $validated['notes'] ?? null;
+
+            if ($oldStatus === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'status' => 'Permohonan adopsi ini sudah dibatalkan oleh calon adopter.',
+                ]);
+            }
+
+            if ($oldStatus === 'rejected') {
+                throw ValidationException::withMessages([
+                    'status' => 'Permohonan yang sudah ditolak tidak dapat diubah atau diproses ke Serah Terima Adopsi.',
+                ]);
+            }
+
+            if ($oldStatus === 'approved') {
+                throw ValidationException::withMessages([
+                    'status' => 'Permohonan ini sudah disetujui sebelumnya.',
+                ]);
+            }
+
+            if ($oldStatus === $newStatus && trim((string) $lockedApp->review_notes) === trim((string) ($notes ?? ''))) {
+                throw ValidationException::withMessages([
+                    'status' => 'Permohonan sudah berada pada status tersebut.',
+                ]);
+            }
+
+            if ($newStatus === 'approved' && $lockedApp->announcement?->publication_status === 'adopted') {
+                throw ValidationException::withMessages([
+                    'status' => 'Hewan pada pengumuman ini sudah resmi teradopsi.',
+                ]);
+            }
+
+            $wasAlreadyApproved = $oldStatus === 'approved';
 
             $lockedApp->update([
                 'status' => $newStatus,
@@ -133,7 +172,7 @@ class AdoptionApplicationReviewController extends Controller
 
             // Jika disetujui, inisiasi serah terima jika belum ada
             if ($newStatus === 'approved') {
-                AdoptionHandover::firstOrCreate(
+                $createdHandover = AdoptionHandover::firstOrCreate(
                     ['adoption_application_id' => $lockedApp->id],
                     ['status' => 'waiting_confirmation']
                 );
@@ -154,12 +193,28 @@ class AdoptionApplicationReviewController extends Controller
             }
         });
 
+        $application->refresh()->load('applicant', 'announcement.animal.user');
+
         try {
             $application->applicant->notify(
                 new AdoptionApplicationNotification($application, 'status_updated')
             );
         } catch (\Throwable $e) {
             // Notification fallback
+        }
+
+        if ($validated['status'] === 'approved' && !$wasAlreadyApproved && $createdHandover) {
+            $createdHandover->load('application.announcement.animal.user', 'application.applicant');
+            try {
+                $owner = $createdHandover->application->announcement->animal->user;
+                if ($owner) {
+                    $owner->notify(new AdoptionHandoverNotification($createdHandover, 'ready_for_handover_owner'));
+                }
+            } catch (\Throwable $e) {}
+
+            try {
+                $application->applicant->notify(new AdoptionHandoverNotification($createdHandover, 'ready_for_handover_adopter'));
+            } catch (\Throwable $e) {}
         }
 
         $label = match ($validated['status']) {

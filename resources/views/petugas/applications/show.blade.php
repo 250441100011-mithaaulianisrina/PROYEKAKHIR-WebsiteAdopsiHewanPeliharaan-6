@@ -332,8 +332,8 @@
                                             title: 'Setujui Permohonan Adopsi?',
                                             message: 'Calon adopter {{ addslashes($application->applicant->name) }} akan disetujui dan diarahkan ke tahap serah terima satwa.',
                                             confirmText: 'Ya, Setujui Permohonan',
-                                            confirmClass: 'bg-[#0c1b3a] hover:bg-[#1d3b72]',
-                                            formId: 'form-approve-app'
+                                            confirmType: 'primary',
+                                            targetForm: '#form-approve-app'
                                         })"
                                         class="w-full py-2.5 px-4 bg-[#0c1b3a] hover:bg-[#1d3b72] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -364,8 +364,8 @@
                                             title: 'Tandai Sedang Ditinjau?',
                                             message: 'Status permohonan akan diubah menjadi Sedang Ditinjau.',
                                             confirmText: 'Tandai Ditinjau',
-                                            confirmClass: 'bg-blue-600 hover:bg-blue-700',
-                                            formId: 'form-review-app'
+                                            confirmType: 'primary',
+                                            targetForm: '#form-review-app'
                                         })"
                                         class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <span>Tandai Sedang Ditinjau</span>
@@ -397,8 +397,8 @@
                                             title: 'Kirim Permintaan Revisi?',
                                             message: 'Calon adopter akan menerima pemberitahuan untuk memperbaiki berkas permohonannya.',
                                             confirmText: 'Kirim Permintaan Revisi',
-                                            confirmClass: 'bg-amber-600 hover:bg-amber-700',
-                                            formId: 'form-revision-app'
+                                            confirmType: 'warning',
+                                            targetForm: '#form-revision-app'
                                         })"
                                         class="w-full py-2.5 px-4 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <span>Kirim Permintaan Revisi</span>
@@ -430,8 +430,8 @@
                                             title: 'Tolak Permohonan Adopsi?',
                                             message: 'Permohonan akan berstatus ditolak dan calon adopter tidak dapat melanjutkan adopsi satwa ini.',
                                             confirmText: 'Ya, Tolak Permohonan',
-                                            confirmClass: 'bg-rose-600 hover:bg-rose-700',
-                                            formId: 'form-reject-app'
+                                            confirmType: 'danger',
+                                            targetForm: '#form-reject-app'
                                         })"
                                         class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                                     <span>Tolak Permohonan</span>

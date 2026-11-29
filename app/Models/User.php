@@ -79,11 +79,6 @@ class User extends Authenticatable
         return $this->hasMany(Message::class, 'sender_id');
     }
 
-    public function animalTypeRequests(): HasMany
-    {
-        return $this->hasMany(AnimalTypeRequest::class);
-    }
-
     public function partnerCoordinations(): HasMany
     {
         return $this->hasMany(PartnerCoordination::class, 'staff_id');

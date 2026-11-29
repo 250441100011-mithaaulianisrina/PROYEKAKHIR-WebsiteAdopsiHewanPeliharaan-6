@@ -10543,14 +10543,19 @@ a.btn-text.btn-misi .btn-text-arrow {
 
 .af-home-edu-thumb {
     position: relative;
-    height: 185px;
+    width: 100%;
+    align-self: stretch;
+    flex-shrink: 0;
+    height: 205px;
     overflow: hidden;
 }
 
 .af-home-edu-thumb img {
     width: 100%;
     height: 100%;
+    max-width: none;
     object-fit: cover;
+    object-position: center center;
     display: block;
     transition: transform 0.45s ease;
 }

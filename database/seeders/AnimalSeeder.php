@@ -13,14 +13,18 @@ use Illuminate\Support\Str;
 /**
  * Seeder data hewan, foto, dan pengumuman adopsi yang banyak dan bervariasi.
  *
- * Menghasilkan 70 data hewan di seluruh kategori (Mamalia, Burung, Reptil, Ikan,
- * Amfibi, Invertebrata), dengan 64 kartu berstatus approved + published agar
- * katalog publik memiliki minimal 60 card, serta variasi syarat & ketentuan adopter.
+ * Menghasilkan 80 data hewan di seluruh kategori (Mamalia, Burung, Reptil, Ikan,
+ * Amfibi, Invertebrata), dengan 75 kartu berstatus approved + published agar
+ * katalog publik menampilkan tepat 75 card adopsi, serta variasi syarat & ketentuan.
+ *
+ * Foto disimpan lokal di storage/app/public/animals/seeded/{key}/photo-{n}.jpg
+ * dan diunduh terpisah via download_seeded_galleries.php sebelum seeder dijalankan.
  */
 class AnimalSeeder extends Seeder
 {
     /**
-     * Foto placeholder per jenis hewan (minimal 3 foto per jenis agar galeri terisi).
+     * Foto placeholder per jenis hewan — dipakai sebagai fallback saat
+     * foto lokal dari download_seeded_galleries.php belum tersedia.
      *
      * @var array<string, array<int, string>>
      */
@@ -143,24 +147,59 @@ class AnimalSeeder extends Seeder
 
             $animal->save();
 
-            $categoryName = $type->animalCategory?->name;
-            $photoKey = isset($this->photosByType[$data['type']])
-                ? $data['type']
-                : ($this->categoryPhotoFallback[$categoryName] ?? 'default');
-            $photos = $this->photosByType[$photoKey] ?? $this->photosByType['default'];
+            // ── Local photo logic ──────────────────────────────────────────────
+            // Key matches the folder created by download_seeded_galleries.php:
+            //   {NN}-{slug}  where NN = 1-based position in getAnimalData()
+            $seederKey = sprintf('%02d', $index + 1) . '-' . Str::slug($data['name']);
+            $localDir  = storage_path("app/public/animals/seeded/{$seederKey}");
 
-            foreach ($photos as $i => $url) {
-                AnimalPhoto::updateOrCreate(
-                    [
-                        'animal_id' => $animal->id,
-                        'sort_order' => $i,
-                    ],
-                    [
-                        'photo_path' => $url,
-                        'is_primary' => $i === 0,
-                        'caption' => "Foto {$animal->name} " . ($i + 1),
-                    ]
-                );
+            // Collect local photo paths in sort order
+            $photoPaths = [];
+            if (is_dir($localDir)) {
+                $files = glob($localDir . '/photo-*.jpg') ?: [];
+                sort($files); // photo-1 < photo-2 < …
+                foreach ($files as $file) {
+                    $photoPaths[] = 'animals/seeded/' . $seederKey . '/' . basename($file);
+                }
+            }
+
+            // Fallback to Unsplash placeholders if gallery not yet downloaded
+            if (empty($photoPaths)) {
+                $categoryName = $type->animalCategory?->name;
+                $photoKey     = isset($this->photosByType[$data['type']])
+                    ? $data['type']
+                    : ($this->categoryPhotoFallback[$categoryName] ?? 'default');
+                $photoPaths   = $this->photosByType[$photoKey] ?? $this->photosByType['default'];
+            }
+
+            // ── Ownership protection ───────────────────────────────────────────
+            // Skip photo update entirely if any existing photo is a member upload.
+            // Member uploads follow the pattern:  animals/{userId}/filename
+            // (not animals/seeded/… and not an http URL)
+            $hasMemberUpload = AnimalPhoto::where('animal_id', $animal->id)
+                ->where('photo_path', 'not like', 'http%')
+                ->where('photo_path', 'not like', 'animals/seeded/%')
+                ->where('photo_path', '<>', '')
+                ->exists();
+
+            if (! $hasMemberUpload) {
+                foreach ($photoPaths as $i => $path) {
+                    AnimalPhoto::updateOrCreate(
+                        [
+                            'animal_id'  => $animal->id,
+                            'sort_order' => $i,
+                        ],
+                        [
+                            'photo_path' => $path,
+                            'is_primary' => $i === 0,
+                            'caption'    => "Foto {$animal->name} " . ($i + 1),
+                        ]
+                    );
+                }
+                // Remove any extra photos left over from previous shorter sets
+                AnimalPhoto::where('animal_id', $animal->id)
+                    ->where('sort_order', '>=', count($photoPaths))
+                    ->delete();
             }
 
             $announcement = AdoptionAnnouncement::withTrashed()
@@ -213,7 +252,8 @@ class AnimalSeeder extends Seeder
     }
 
     /**
-     * Daftar 70 data hewan & pengumuman adopsi yang bervariasi.
+     * Daftar 80 data hewan & pengumuman adopsi yang bervariasi.
+     * 75 berstatus approved+published (tampil di katalog), 3 adopted, 2 unpublished.
      *
      * @return array<int, array<string, mixed>>
      */

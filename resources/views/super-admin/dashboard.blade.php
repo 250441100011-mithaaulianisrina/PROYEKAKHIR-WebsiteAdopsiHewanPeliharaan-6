@@ -119,13 +119,6 @@
                     'tone' => 'orange',
                 ],
                 [
-                    'count' => $alerts['pending_type_requests'],
-                    'label' => 'Usulan Jenis Satwa Baru',
-                    'route' => route('petugas.type-requests.index', ['status' => 'pending']),
-                    'icon' => 'tag',
-                    'tone' => 'purple',
-                ],
-                [
                     'count' => $alerts['pending_handovers'],
                     'label' => 'Serah Terima Berlangsung',
                     'route' => route('handovers.index', ['status' => 'waiting_confirmation']),

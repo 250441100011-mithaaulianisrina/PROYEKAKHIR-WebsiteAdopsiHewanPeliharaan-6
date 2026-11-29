@@ -12,7 +12,6 @@ use App\Models\Article;
 use App\Models\Faq;
 use App\Models\Partner;
 use App\Models\PartnerCoordination;
-use App\Models\AnimalTypeRequest;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -62,7 +61,6 @@ class DashboardController extends Controller
             'very_urgent_animals' => AdoptionAnnouncement::whereIn('urgency_level', ['urgent', 'very_urgent'])
                 ->where('publication_status', 'published')->count(),
             'approaching_deadline' => AdoptionAnnouncement::approachingDeadline()->count(),
-            'pending_type_requests' => AnimalTypeRequest::where('status', 'pending')->count(),
             'pending_handovers' => AdoptionHandover::whereIn('status', ['waiting_confirmation', 'partially_confirmed'])->count(),
             'pending_coordinations' => PartnerCoordination::whereIn('follow_up_status', ['pending', 'in_progress'])->count(),
         ];
@@ -177,10 +175,6 @@ class DashboardController extends Controller
             'in_review_applications' => AdoptionApplication::where('status', 'in_review')->count(),
             'processing_applications' => AdoptionApplication::whereIn('status', ['pending', 'in_review'])->count(),
             'completed_adoptions' => AdoptionHandover::where('status', 'completed')->count(),
-            'urgent_animals' => AdoptionAnnouncement::whereIn('urgency_level', ['urgent', 'very_urgent'])
-                ->where('publication_status', 'published')
-                ->count(),
-            'pending_type_requests' => AnimalTypeRequest::where('status', 'pending')->count(),
             'active_partners' => Partner::where('partnership_status', 'active')->count(),
             'recent_coordinations' => PartnerCoordination::whereDate('created_at', '>=', now()->subDays(7))->count(),
         ];
@@ -188,9 +182,9 @@ class DashboardController extends Controller
         $alerts = [
             'pending_announcements' => $stats['pending_announcements'],
             'unprocessed_applications' => $stats['pending_applications'],
-            'very_urgent_animals' => $stats['urgent_animals'],
+            'very_urgent_animals' => AdoptionAnnouncement::whereIn('urgency_level', ['urgent', 'very_urgent'])
+                ->where('publication_status', 'published')->count(),
             'approaching_deadline' => AdoptionAnnouncement::approachingDeadline()->count(),
-            'pending_type_requests' => $stats['pending_type_requests'],
             'pending_handovers' => AdoptionHandover::whereIn('status', ['waiting_confirmation', 'partially_confirmed'])->count(),
         ];
 

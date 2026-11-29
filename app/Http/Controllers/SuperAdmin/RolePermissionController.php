@@ -41,9 +41,6 @@ class RolePermissionController extends Controller
                 'animal-categories.manage' => 'Mengelola Kategori Satwa',
                 'animal-types.view' => 'Melihat Daftar Jenis Satwa',
                 'animal-types.manage' => 'Mengelola Jenis Satwa',
-                'animal-type-requests.view' => 'Melihat Usulan Jenis Satwa Baru',
-                'animal-type-requests.create' => 'Mengajukan Usulan Jenis Satwa Baru',
-                'animal-type-requests.review' => 'Memeriksa & Menyetujui Usulan Jenis Satwa',
             ],
             'Pengajuan Adopsi' => [
                 'applications.create' => 'Mengajukan Permohonan Adopsi',

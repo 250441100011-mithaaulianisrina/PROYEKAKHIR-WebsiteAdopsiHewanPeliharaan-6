@@ -444,6 +444,7 @@ class NoChangeDetectionTest extends TestCase
             'special_needs' => '',
             'vaccination_status' => 'complete',
             'sterilization_status' => 'sterilized',
+            'photo_consent' => '1',
             'title' => 'Cari Adopter untuk Mochi',
             'story' => 'Mochi butuh rumah baru.',
             'adoption_reason' => 'Pindah tugas keluar kota.',
@@ -557,19 +558,11 @@ class NoChangeDetectionTest extends TestCase
             'publication_status' => 'published',
         ]);
 
-        // Urgency no-change & change
-        $noChangeUrgency = $this->actingAs($this->petugas)->patch(route('announcement-reviews.update-urgency', $announcement), [
-            'urgency_level' => 'normal',
-            'reason' => 'Konfirmasi ulang tingkat urgensi satwa.',
-        ]);
-        $noChangeUrgency->assertSessionHas('info');
-
-        $changedUrgency = $this->actingAs($this->petugas)->patch(route('announcement-reviews.update-urgency', $announcement), [
+        // Manual urgency change is forbidden (urgency is computed automatically from deadline)
+        $this->actingAs($this->petugas)->patch(route('announcement-reviews.update-urgency', $announcement), [
             'urgency_level' => 'urgent',
-            'reason' => 'Kondisi mendesak karena pemilik segera pindah.',
-        ]);
-        $changedUrgency->assertSessionHas('success');
-        $this->assertSame('urgent', $announcement->fresh()->urgency_level);
+            'reason' => 'Mencoba ubah urgensi manual.',
+        ])->assertForbidden();
 
         // Conversation status, owner confirmation, and edit message
         $conversation = Conversation::create([

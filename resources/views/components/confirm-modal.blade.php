@@ -14,6 +14,13 @@
         targetForm: null,
         callback: null,
         openModal(detail) {
+            const resolvedTarget = detail.targetForm || (detail.formId ? '#' + String(detail.formId).replace(/^#/, '') : null);
+            if (resolvedTarget) {
+                const targetEl = document.querySelector(resolvedTarget);
+                if (targetEl && typeof targetEl.reportValidity === 'function' && !targetEl.reportValidity()) {
+                    return;
+                }
+            }
             this.title = detail.title || 'Konfirmasi Tindakan';
             this.message = detail.message || 'Apakah Anda yakin ingin melanjutkan?';
             this.confirmText = detail.confirmText || 'Ya, Lanjutkan';
@@ -23,7 +30,7 @@
             this.identity = detail.identity || '';
             this.roleLabel = detail.roleLabel || '';
             this.iconName = detail.iconName || '';
-            this.targetForm = detail.targetForm || null;
+            this.targetForm = resolvedTarget;
             this.callback = detail.callback || null;
             this.isOpen = true;
         },
@@ -31,7 +38,13 @@
             this.isOpen = false;
             if (this.targetForm) {
                 const form = document.querySelector(this.targetForm);
-                if (form) form.submit();
+                if (form) {
+                    if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit();
+                    } else {
+                        form.submit();
+                    }
+                }
             } else if (typeof this.callback === 'function') {
                 this.callback();
             }

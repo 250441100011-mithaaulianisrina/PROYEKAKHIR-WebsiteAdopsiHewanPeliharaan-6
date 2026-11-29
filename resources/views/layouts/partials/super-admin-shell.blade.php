@@ -16,7 +16,6 @@
                 ['label' => 'Verifikasi Pengumuman', 'route' => 'announcement-reviews.index', 'active' => 'announcement-reviews.*', 'icon' => 'file-check'],
                 ['label' => 'Review Permohonan', 'route' => 'petugas.applications.index', 'active' => 'petugas.applications.*', 'icon' => 'clipboard-list'],
                 ['label' => 'Chat Internal', 'route' => 'super-admin.conversations.index', 'active' => 'super-admin.conversations.*', 'icon' => 'messages-square'],
-                ['label' => 'Usulan Jenis Satwa', 'route' => 'petugas.type-requests.index', 'active' => 'petugas.type-requests.*', 'icon' => 'tag'],
                 ['label' => 'Satwa Mendesak & Mitra', 'route' => 'petugas.coordinations.index', 'active' => 'petugas.coordinations.*', 'icon' => 'alert-octagon'],
                 ['label' => 'Serah Terima Adopsi', 'route' => 'handovers.index', 'active' => 'handovers.*', 'icon' => 'heart-handshake'],
             ],
