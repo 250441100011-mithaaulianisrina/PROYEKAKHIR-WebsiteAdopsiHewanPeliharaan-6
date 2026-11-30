@@ -405,7 +405,10 @@ class AdoptionApplicationController extends Controller
             'Berkas dokumen tidak ditemukan.'
         );
 
-        return Storage::disk('public')->response($document->file_path, $document->original_name ?? basename($document->file_path));
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $publicDisk */
+        $publicDisk = Storage::disk('public');
+
+        return $publicDisk->response($document->file_path, $document->original_name ?? basename($document->file_path));
     }
 
     /**
