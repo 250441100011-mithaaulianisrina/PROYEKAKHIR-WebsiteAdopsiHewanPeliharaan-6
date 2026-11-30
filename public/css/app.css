@@ -100,7 +100,7 @@ button {
     white-space: nowrap;
 }
 
-.brand>span:last-child>span {
+.brand > span:last-child > span {
     color: var(--gold);
 }
 
@@ -245,23 +245,29 @@ button {
 .hero-overlay {
     z-index: -2;
     background:
-        linear-gradient(90deg,
+        linear-gradient(
+            90deg,
             rgba(248, 243, 231, 0.78) 0%,
             rgba(248, 243, 231, 0.68) 30%,
             rgba(248, 243, 231, 0.38) 54%,
-            rgba(248, 243, 231, 0.08) 100%),
+            rgba(248, 243, 231, 0.08) 100%
+        ),
         linear-gradient(0deg, rgba(35, 61, 50, 0.1), transparent 35%);
 }
 
 .hero-glow {
     z-index: -1;
     background:
-        radial-gradient(circle at 12% 20%,
+        radial-gradient(
+            circle at 12% 20%,
             rgba(255, 255, 255, 0.7),
-            transparent 30%),
-        radial-gradient(circle at 75% 10%,
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 75% 10%,
             rgba(232, 185, 162, 0.23),
-            transparent 30%);
+            transparent 30%
+        );
 }
 
 .hero-orbit {
@@ -556,7 +562,7 @@ button {
     padding: 13px 19px;
 }
 
-.floating-quote>span {
+.floating-quote > span {
     align-self: flex-start;
     color: var(--gold);
     font-family: var(--serif);
@@ -642,9 +648,11 @@ button {
     gap: 70px;
     overflow: hidden;
     background:
-        radial-gradient(circle at 90% 20%,
+        radial-gradient(
+            circle at 90% 20%,
             rgba(232, 185, 162, 0.2),
-            transparent 25%),
+            transparent 25%
+        ),
         var(--pearl);
 }
 
@@ -721,9 +729,11 @@ button {
     border: 1px solid rgba(185, 154, 98, 0.55);
     border-radius: 50%;
     background:
-        radial-gradient(circle at 35% 30%,
+        radial-gradient(
+            circle at 35% 30%,
             rgba(255, 255, 255, 0.95),
-            transparent 45%),
+            transparent 45%
+        ),
         linear-gradient(145deg, #e8d9c2, #c8d3bd);
     color: var(--forest);
     font-family: var(--serif);
@@ -823,7 +833,7 @@ button {
     transform: rotate(-8deg) scale(1.07);
 }
 
-.category-info>span {
+.category-info > span {
     color: #8a8e7d;
     font-size: 10px;
     font-weight: 800;
@@ -895,9 +905,11 @@ button {
     border: 1px dashed rgba(82, 109, 86, 0.35);
     border-radius: 24px;
     background:
-        radial-gradient(circle at 50% 0%,
+        radial-gradient(
+            circle at 50% 0%,
             rgba(220, 230, 215, 0.65),
-            transparent 50%),
+            transparent 50%
+        ),
         #f7f5ed;
     text-align: center;
 }
@@ -948,9 +960,11 @@ button {
     gap: 50px;
     overflow: hidden;
     background:
-        radial-gradient(circle at 80% 20%,
+        radial-gradient(
+            circle at 80% 20%,
             rgba(185, 154, 98, 0.25),
-            transparent 28%),
+            transparent 28%
+        ),
         linear-gradient(120deg, #203a30, #3c5944);
     color: white;
 }
@@ -1024,12 +1038,16 @@ button {
     border: 1px solid rgba(239, 220, 180, 0.65);
     border-radius: 50%;
     background:
-        radial-gradient(circle at 35% 30%,
+        radial-gradient(
+            circle at 35% 30%,
             rgba(255, 255, 255, 0.2),
-            transparent 35%),
-        linear-gradient(145deg,
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
             rgba(223, 202, 159, 0.25),
-            rgba(255, 255, 255, 0.04));
+            rgba(255, 255, 255, 0.04)
+        );
     box-shadow:
         0 0 0 20px rgba(255, 255, 255, 0.035),
         inset 0 0 50px rgba(255, 255, 255, 0.08);
@@ -1085,11 +1103,11 @@ button {
     color: var(--forest);
 }
 
-.brand-footer>span:last-child>span {
+.brand-footer > span:last-child > span {
     color: #d5b67d;
 }
 
-.footer-brand>p {
+.footer-brand > p {
     max-width: 290px;
     margin-top: 20px;
     color: rgba(255, 255, 255, 0.61);
@@ -1176,7 +1194,6 @@ button {
 }
 
 @keyframes sparkleFloat {
-
     0%,
     100% {
         transform: translateY(0) rotate(0);
@@ -1313,10 +1330,12 @@ button {
     }
 
     .hero-overlay {
-        background: linear-gradient(180deg,
-                rgba(248, 243, 231, 0.94) 0%,
-                rgba(248, 243, 231, 0.88) 52%,
-                rgba(248, 243, 231, 0.55) 100%);
+        background: linear-gradient(
+            180deg,
+            rgba(248, 243, 231, 0.94) 0%,
+            rgba(248, 243, 231, 0.88) 52%,
+            rgba(248, 243, 231, 0.55) 100%
+        );
     }
 
     .hero h1 {
@@ -1531,7 +1550,7 @@ button {
         font-size: 14px;
     }
 
-    .floating-quote>span {
+    .floating-quote > span {
         font-size: 34px;
     }
 
@@ -1595,7 +1614,7 @@ button {
         font-size: 37px;
     }
 
-    .category-info>span {
+    .category-info > span {
         font-size: 8px;
         letter-spacing: 0.7px;
     }
@@ -1657,7 +1676,6 @@ button {
 /* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
@@ -1699,12 +1717,16 @@ button {
     justify-content: center;
     padding: 65px clamp(45px, 7vw, 110px);
     background:
-        radial-gradient(circle at 0% 0%,
+        radial-gradient(
+            circle at 0% 0%,
             rgba(220, 230, 215, 0.55),
-            transparent 30%),
-        radial-gradient(circle at 100% 100%,
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 100% 100%,
             rgba(232, 185, 162, 0.16),
-            transparent 30%),
+            transparent 30%
+        ),
         var(--pearl);
 }
 
@@ -1744,7 +1766,7 @@ button {
     line-height: 1.2;
 }
 
-.register-brand-text>span {
+.register-brand-text > span {
     color: var(--gold);
 }
 
@@ -1773,7 +1795,7 @@ button {
     letter-spacing: 2px;
 }
 
-.register-eyebrow>span {
+.register-eyebrow > span {
     width: 29px;
     height: 2px;
     background: var(--gold);
@@ -1816,7 +1838,7 @@ button {
     gap: 9px;
 }
 
-.register-field>label {
+.register-field > label {
     color: var(--forest);
     font-size: 15px;
     font-weight: 700;
@@ -2138,11 +2160,13 @@ button {
 .register-visual-overlay {
     z-index: -2;
     background:
-        linear-gradient(180deg,
+        linear-gradient(
+            180deg,
             rgba(17, 39, 28, 0.08) 0%,
             rgba(17, 39, 28, 0.15) 25%,
             rgba(17, 39, 28, 0.76) 72%,
-            rgba(17, 39, 28, 0.94) 100%),
+            rgba(17, 39, 28, 0.94) 100%
+        ),
         linear-gradient(90deg, rgba(17, 39, 28, 0.12), transparent 65%);
 }
 
@@ -2214,7 +2238,7 @@ button {
     font-weight: 500;
 }
 
-.register-visual-content>p {
+.register-visual-content > p {
     max-width: 490px;
     margin-top: 20px;
     color: rgba(255, 255, 255, 0.88);
@@ -2237,7 +2261,7 @@ button {
     gap: 15px;
 }
 
-.register-visual-values>div {
+.register-visual-values > div {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2371,7 +2395,7 @@ button {
         font-size: 14px;
     }
 
-    .register-field>label {
+    .register-field > label {
         font-size: 14px;
     }
 
@@ -2408,7 +2432,7 @@ button {
         font-size: clamp(32px, 9vw, 42px);
     }
 
-    .register-visual-content>p {
+    .register-visual-content > p {
         font-size: 14px;
         line-height: 1.75;
     }
@@ -2459,9 +2483,11 @@ button {
     flex-direction: column;
     justify-content: space-between;
     background:
-        radial-gradient(circle at 0% 100%,
+        radial-gradient(
+            circle at 0% 100%,
             rgba(220, 230, 215, 0.42),
-            transparent 32%),
+            transparent 32%
+        ),
         var(--pearl);
 }
 
@@ -2577,7 +2603,7 @@ button {
     font-weight: 800;
 }
 
-.auth-label>span {
+.auth-label > span {
     color: #bd7768;
 }
 
@@ -2748,12 +2774,12 @@ button {
     transition: all 0.2s ease;
 }
 
-.auth-remember input:checked+.auth-custom-checkbox {
+.auth-remember input:checked + .auth-custom-checkbox {
     border-color: var(--forest);
     background: var(--forest);
 }
 
-.auth-remember input:checked+.auth-custom-checkbox::after {
+.auth-remember input:checked + .auth-custom-checkbox::after {
     position: absolute;
     top: 1px;
     left: 6px;
@@ -2765,7 +2791,7 @@ button {
     transform: rotate(45deg);
 }
 
-.auth-remember input:focus-visible+.auth-custom-checkbox {
+.auth-remember input:focus-visible + .auth-custom-checkbox {
     outline: 3px solid rgba(82, 109, 86, 0.25);
     outline-offset: 3px;
 }
@@ -2917,10 +2943,12 @@ button {
 .auth-visual-overlay {
     z-index: -2;
     background:
-        linear-gradient(180deg,
+        linear-gradient(
+            180deg,
             rgba(20, 43, 33, 0.34) 0%,
             rgba(20, 43, 33, 0.1) 35%,
-            rgba(20, 43, 33, 0.88) 100%),
+            rgba(20, 43, 33, 0.88) 100%
+        ),
         linear-gradient(90deg, rgba(20, 43, 33, 0.16), rgba(20, 43, 33, 0.03));
 }
 
@@ -2984,7 +3012,7 @@ button {
     font-weight: 500;
 }
 
-.auth-visual-content>p {
+.auth-visual-content > p {
     max-width: 470px;
     margin-top: 22px;
     color: rgba(255, 255, 255, 0.88);
@@ -3175,7 +3203,7 @@ button {
         font-size: 43px;
     }
 
-    .auth-visual-content>p {
+    .auth-visual-content > p {
         font-size: 14px;
     }
 
@@ -3311,8 +3339,8 @@ button {
     min-width: 0;
 }
 
-.guide-content>p,
-.partner-content>p {
+.guide-content > p,
+.partner-content > p {
     line-height: 1.8;
     margin: 18px 0 26px;
 }
@@ -3426,7 +3454,6 @@ button {
 
 /* MOBILE CONTENT */
 @media (max-width: 640px) {
-
     .category-grid,
     .why-grid,
     .guide-section,
@@ -3803,7 +3830,7 @@ button {
     line-height: 1.25;
 }
 
-.guide-content>p {
+.guide-content > p {
     margin: 0 0 30px;
     color: var(--muted);
     line-height: 1.8;
@@ -3941,7 +3968,7 @@ button {
     line-height: 1.25;
 }
 
-.partner-content>p {
+.partner-content > p {
     margin: 0 0 25px;
     color: var(--muted);
     line-height: 1.9;
@@ -4060,7 +4087,7 @@ button {
     font-size: 24px;
 }
 
-.education-card>span:not(.education-icon) {
+.education-card > span:not(.education-icon) {
     margin-bottom: 12px;
     color: var(--sage);
     font-size: 10px;
@@ -4162,7 +4189,6 @@ button {
 
 /* TABLET */
 @media (max-width: 1000px) {
-
     .why-section,
     .guide-section,
     .story-section,
@@ -4201,7 +4227,6 @@ button {
 
 /* HP */
 @media (max-width: 640px) {
-
     .why-section,
     .guide-section,
     .story-section,
@@ -4371,7 +4396,6 @@ button {
     }
 }
 
-
 /* =========================================
    PUBLIC PAGES EXTENSION (PENGUNJUNG)
 ========================================= */
@@ -4465,7 +4489,9 @@ button {
     border-radius: 18px;
     overflow: hidden;
     box-shadow: 0 10px 28px rgba(23, 45, 37, 0.045);
-    transition: transform 0.28s ease, box-shadow 0.28s ease;
+    transition:
+        transform 0.28s ease,
+        box-shadow 0.28s ease;
 }
 
 .home-pet-card:hover {
@@ -4657,7 +4683,10 @@ button {
     background: #fcfaf5;
     border: 1px solid rgba(35, 61, 50, 0.1);
     border-radius: 16px;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
 }
 
 .contact-card:hover {
@@ -4838,7 +4867,9 @@ button {
     border: 1px solid #eeeae2;
     border-radius: 16px;
     padding: 24px;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .public-partner-card:hover {
@@ -4990,7 +5021,9 @@ button {
     border: 1px solid #eeeae2;
     border-radius: 16px;
     overflow: hidden;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .public-article-card:hover {
@@ -5408,7 +5441,7 @@ button {
     flex-wrap: wrap;
 }
 
-.faq-chat-note-box>div:first-child {
+.faq-chat-note-box > div:first-child {
     flex: 1;
     min-width: 260px;
 }
@@ -5474,7 +5507,6 @@ button {
 }
 
 @media (max-width: 1024px) {
-
     .home-featured-grid,
     .public-cards-grid,
     .related-articles-grid {
@@ -5487,7 +5519,6 @@ button {
 }
 
 @media (max-width: 680px) {
-
     .home-featured-grid,
     .public-cards-grid,
     .related-articles-grid,
@@ -5504,14 +5535,16 @@ button {
     }
 }
 
-
 /* =========================================
    6 KARTU KATEGORI CERAH & BERWARNA
 ========================================= */
 .category-grid .category-card {
     border-radius: 22px;
     border: 1.5px solid rgba(35, 61, 50, 0.08);
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
 }
 
 .category-grid .category-card:hover {
@@ -5591,7 +5624,6 @@ button {
     border-color: #9376c7;
 }
 
-
 /* =========================================================
    ANIMALFRIENDS - TAMBAHAN REVISI NAVBAR, LOGO, KONTAK & FOOTER
    ========================================================= */
@@ -5627,7 +5659,9 @@ button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .af-brand:hover .af-brand-mark {
@@ -5702,7 +5736,10 @@ button {
         font-weight: 600;
         color: #46544c;
         white-space: nowrap;
-        transition: color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+        transition:
+            color 0.22s ease,
+            background 0.22s ease,
+            transform 0.22s ease;
     }
 
     .af-public-navbar .nav-links a::after {
@@ -5786,7 +5823,10 @@ button {
     color: #fff;
     border: 1px solid rgba(255, 255, 255, 0.15);
     box-shadow: 0 8px 18px rgba(35, 61, 50, 0.22);
-    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        filter 0.22s ease;
 }
 
 .af-public-navbar .nav-actions .btn-promote:hover {
@@ -5841,7 +5881,10 @@ button {
 .contact-card {
     border-radius: 20px;
     border: 1.5px solid rgba(35, 61, 50, 0.08);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
 }
 
 .contact-card:hover {
@@ -5955,7 +5998,6 @@ button {
     font-weight: 700;
 }
 
-
 /* =========================================================
    ANIMALFRIENDS - 4 SECTION BACKGROUNDS, LOGO 2-TONE,
    ANNOUNCEMENT BAR, FOOTER & INTERACTIVE ANIMATIONS
@@ -6013,26 +6055,62 @@ button {
 
 .section-overlay-cream {
     background:
-        linear-gradient(180deg, rgba(249, 245, 236, 0.88) 0%, rgba(242, 238, 228, 0.78) 50%, rgba(249, 245, 236, 0.9) 100%),
-        radial-gradient(circle at 18% 20%, rgba(214, 183, 125, 0.14), transparent 55%);
+        linear-gradient(
+            180deg,
+            rgba(249, 245, 236, 0.88) 0%,
+            rgba(242, 238, 228, 0.78) 50%,
+            rgba(249, 245, 236, 0.9) 100%
+        ),
+        radial-gradient(
+            circle at 18% 20%,
+            rgba(214, 183, 125, 0.14),
+            transparent 55%
+        );
 }
 
 .section-overlay-sage {
     background:
-        linear-gradient(180deg, rgba(235, 242, 232, 0.88) 0%, rgba(232, 238, 229, 0.76) 50%, rgba(235, 242, 232, 0.9) 100%),
-        radial-gradient(circle at 82% 24%, rgba(35, 61, 50, 0.1), transparent 55%);
+        linear-gradient(
+            180deg,
+            rgba(235, 242, 232, 0.88) 0%,
+            rgba(232, 238, 229, 0.76) 50%,
+            rgba(235, 242, 232, 0.9) 100%
+        ),
+        radial-gradient(
+            circle at 82% 24%,
+            rgba(35, 61, 50, 0.1),
+            transparent 55%
+        );
 }
 
 .section-overlay-mint {
     background:
-        linear-gradient(180deg, rgba(232, 241, 230, 0.86) 0%, rgba(196, 218, 193, 0.78) 55%, rgba(232, 241, 230, 0.88) 100%),
-        radial-gradient(circle at 20% 75%, rgba(214, 183, 125, 0.16), transparent 55%);
+        linear-gradient(
+            180deg,
+            rgba(232, 241, 230, 0.86) 0%,
+            rgba(196, 218, 193, 0.78) 55%,
+            rgba(232, 241, 230, 0.88) 100%
+        ),
+        radial-gradient(
+            circle at 20% 75%,
+            rgba(214, 183, 125, 0.16),
+            transparent 55%
+        );
 }
 
 .section-overlay-warm {
     background:
-        linear-gradient(180deg, rgba(248, 241, 229, 0.88) 0%, rgba(243, 235, 221, 0.78) 52%, rgba(248, 241, 229, 0.9) 100%),
-        radial-gradient(circle at 80% 30%, rgba(139, 94, 60, 0.12), transparent 55%);
+        linear-gradient(
+            180deg,
+            rgba(248, 241, 229, 0.88) 0%,
+            rgba(243, 235, 221, 0.78) 52%,
+            rgba(248, 241, 229, 0.9) 100%
+        ),
+        radial-gradient(
+            circle at 80% 30%,
+            rgba(139, 94, 60, 0.12),
+            transparent 55%
+        );
 }
 
 /* Ensure FAQ items & cards stay crisp over photo backgrounds */
@@ -6078,7 +6156,14 @@ button {
     overflow: hidden;
     min-height: 42px;
     padding: 9px 20px;
-    background: linear-gradient(90deg, #142820 0%, #234a3a 35%, #2c5c48 50%, #234a3a 65%, #142820 100%);
+    background: linear-gradient(
+        90deg,
+        #142820 0%,
+        #234a3a 35%,
+        #2c5c48 50%,
+        #234a3a 65%,
+        #142820 100%
+    );
     border-bottom: 1px solid rgba(232, 185, 128, 0.35);
     box-shadow: 0 4px 16px rgba(17, 36, 28, 0.18);
     gap: 12px;
@@ -6088,7 +6173,12 @@ button {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(110deg, transparent 20%, rgba(243, 200, 123, 0.16) 50%, transparent 80%);
+    background: linear-gradient(
+        110deg,
+        transparent 20%,
+        rgba(243, 200, 123, 0.16) 50%,
+        transparent 80%
+    );
     transform: translateX(-100%);
     animation: af-shimmer 7s ease-in-out infinite;
     pointer-events: none;
@@ -6135,7 +6225,14 @@ button {
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, transparent 5%, #d6b77d 30%, #8b5e3c 50%, #d6b77d 70%, transparent 95%);
+    background: linear-gradient(
+        90deg,
+        transparent 5%,
+        #d6b77d 30%,
+        #8b5e3c 50%,
+        #d6b77d 70%,
+        transparent 95%
+    );
 }
 
 .af-footer-glow {
@@ -6183,7 +6280,9 @@ button {
 
 .af-footer .footer-column a {
     position: relative;
-    transition: color 0.22s ease, transform 0.22s ease;
+    transition:
+        color 0.22s ease,
+        transform 0.22s ease;
 }
 
 .af-footer .footer-column a:hover {
@@ -6192,7 +6291,11 @@ button {
 }
 
 .af-footer .footer-social a {
-    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .af-footer .footer-social a:hover {
@@ -6220,7 +6323,6 @@ button {
 }
 
 @keyframes af-float-gentle {
-
     0%,
     100% {
         transform: translateY(0);
@@ -6232,7 +6334,6 @@ button {
 }
 
 @keyframes af-pulse-glow {
-
     0%,
     100% {
         opacity: 0.22;
@@ -6246,7 +6347,6 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
     .af-announcement::after,
     .af-announcement .announcement-ornament,
     .af-footer-glow {
@@ -6263,7 +6363,6 @@ button {
     }
 }
 
-
 /* =========================================================
    ANIMALFRIENDS - NATURAL CLEAR BACKGROUNDS, 2-AREA FOOTER,
    & CONTINUOUS ANNOUNCEMENT SHIMMER
@@ -6278,19 +6377,29 @@ button {
 
 .hero-overlay {
     background:
-        linear-gradient(90deg,
+        linear-gradient(
+            90deg,
             rgba(252, 250, 245, 0.72) 0%,
             rgba(252, 250, 245, 0.44) 30%,
             rgba(252, 250, 245, 0.14) 54%,
             rgba(252, 250, 245, 0) 74%,
-            rgba(252, 250, 245, 0) 100%),
+            rgba(252, 250, 245, 0) 100%
+        ),
         linear-gradient(0deg, rgba(23, 45, 37, 0.06), transparent 28%);
 }
 
 .hero-glow {
     background:
-        radial-gradient(circle at 12% 20%, rgba(255, 255, 255, 0.14), transparent 30%),
-        radial-gradient(circle at 75% 10%, rgba(232, 185, 162, 0.12), transparent 30%);
+        radial-gradient(
+            circle at 12% 20%,
+            rgba(255, 255, 255, 0.14),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 75% 10%,
+            rgba(232, 185, 162, 0.12),
+            transparent 30%
+        );
 }
 
 /* 2. FOUR SECTION BACKGROUNDS - NATURAL ASPECT RATIO, NO ZOOM, NO HEADING BOXES */
@@ -6331,18 +6440,22 @@ button {
 }
 
 .section-overlay-cream {
-    background: linear-gradient(180deg,
-            rgba(248, 243, 231, 0.34) 0%,
-            rgba(248, 243, 231, 0.22) 50%,
-            rgba(248, 243, 231, 0.34) 100%);
+    background: linear-gradient(
+        180deg,
+        rgba(248, 243, 231, 0.34) 0%,
+        rgba(248, 243, 231, 0.22) 50%,
+        rgba(248, 243, 231, 0.34) 100%
+    );
 }
 
 .section-overlay-sage {
-    background: linear-gradient(180deg,
-            rgba(235, 242, 232, 0.5) 0%,
-            rgba(232, 238, 229, 0.16) 42%,
-            rgba(232, 238, 229, 0.36) 78%,
-            #e8eee5 100%);
+    background: linear-gradient(
+        180deg,
+        rgba(235, 242, 232, 0.5) 0%,
+        rgba(232, 238, 229, 0.16) 42%,
+        rgba(232, 238, 229, 0.36) 78%,
+        #e8eee5 100%
+    );
 }
 
 .faq-section {
@@ -6350,11 +6463,13 @@ button {
 }
 
 .section-overlay-mint {
-    background: linear-gradient(180deg,
-            rgba(226, 238, 224, 0.25) 0%,
-            rgba(32, 58, 48, 0.14) 42%,
-            rgba(32, 58, 48, 0.65) 78%,
-            #203a30 100%);
+    background: linear-gradient(
+        180deg,
+        rgba(226, 238, 224, 0.25) 0%,
+        rgba(32, 58, 48, 0.14) 42%,
+        rgba(32, 58, 48, 0.65) 78%,
+        #203a30 100%
+    );
 }
 
 .faq-section .faq-more-wrap .btn-primary {
@@ -6371,11 +6486,13 @@ button {
 }
 
 .section-overlay-warm {
-    background: linear-gradient(180deg,
-            rgba(248, 241, 229, 0.5) 0%,
-            rgba(243, 235, 221, 0.16) 42%,
-            rgba(243, 235, 221, 0.38) 78%,
-            #f3ebdd 100%);
+    background: linear-gradient(
+        180deg,
+        rgba(248, 241, 229, 0.5) 0%,
+        rgba(243, 235, 221, 0.16) 42%,
+        rgba(243, 235, 221, 0.38) 78%,
+        #f3ebdd 100%
+    );
 }
 
 /* Soft fit-content translucent ivory glow behind headings for crisp readability */
@@ -6388,7 +6505,7 @@ button {
     align-items: center;
 }
 
-.category-section .section-top>div {
+.category-section .section-top > div {
     width: fit-content;
     max-width: 100%;
     padding: 16px 26px;
@@ -6408,7 +6525,10 @@ button {
     border: 1px solid rgba(35, 61, 50, 0.15);
     box-shadow: 0 8px 22px rgba(23, 45, 37, 0.08);
     text-decoration: none;
-    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .category-section .section-top .underlined-link:hover {
@@ -6456,7 +6576,7 @@ button {
     border: 1px solid rgba(20, 40, 32, 0.14);
 }
 
-.hero-buttons .btn-text>span:not(.btn-circle-icon):not(.btn-text-arrow) {
+.hero-buttons .btn-text > span:not(.btn-circle-icon):not(.btn-text-arrow) {
     color: inherit;
     font-size: 14px;
     font-weight: 700;
@@ -6481,7 +6601,10 @@ button {
     font-size: 16px;
     line-height: 1;
     box-shadow: 0 4px 12px rgba(35, 61, 50, 0.12);
-    transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease,
+        color 0.25s ease;
 }
 
 .hero-buttons .btn-text:hover .btn-circle-icon {
@@ -6531,13 +6654,25 @@ button {
 
 /* 3. CONTINUOUS ANNOUNCEMENT SHIMMER (ALWAYS ACTIVE, NO DEAD PAUSE) */
 .af-announcement {
-    background: linear-gradient(90deg, #152b22, #234a3a, #2f604b, #234a3a, #152b22);
+    background: linear-gradient(
+        90deg,
+        #152b22,
+        #234a3a,
+        #2f604b,
+        #234a3a,
+        #152b22
+    );
     background-size: 200% 100%;
     animation: af-gradient-flow 6s linear infinite;
 }
 
 .af-announcement::after {
-    background: linear-gradient(110deg, transparent 15%, rgba(243, 200, 123, 0.22) 50%, transparent 85%);
+    background: linear-gradient(
+        110deg,
+        transparent 15%,
+        rgba(243, 200, 123, 0.22) 50%,
+        transparent 85%
+    );
     animation: af-shimmer-continuous 3.2s linear infinite;
 }
 
@@ -6617,7 +6752,9 @@ button {
     border-radius: 14px;
     background: rgba(17, 36, 28, 0.24);
     border: 1px solid rgba(243, 200, 123, 0.2);
-    transition: transform 0.25s ease, border-color 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease;
 }
 
 .af-commitment-item:hover {
@@ -6650,7 +6787,7 @@ button {
     margin-bottom: 3px;
 }
 
-.af-commitment-item>div>span {
+.af-commitment-item > div > span {
     display: block;
     color: rgba(246, 241, 230, 0.78);
     font-size: 12px;
@@ -6675,7 +6812,6 @@ button {
 }
 
 @media (max-width: 680px) {
-
     .af-footer .footer-main,
     .af-footer-commitment-band,
     .af-footer .footer-bottom {
@@ -6697,7 +6833,6 @@ a.btn-text.btn-misi .btn-text-arrow {
     color: #233d32 !important;
 }
 
-
 /* =========================================================
    ANIMALFRIENDS - KATALOG CARI HEWAN (6 PALET WARNA),
    PAGINATION PREMIUM & COUNTDOWN DETAIL HEWAN
@@ -6716,8 +6851,16 @@ a.btn-text.btn-misi .btn-text-arrow {
     inset: 0;
     pointer-events: none;
     background:
-        radial-gradient(circle at 18% 25%, rgba(214, 183, 125, 0.22), transparent 40%),
-        radial-gradient(circle at 82% 75%, rgba(35, 61, 50, 0.1), transparent 42%);
+        radial-gradient(
+            circle at 18% 25%,
+            rgba(214, 183, 125, 0.22),
+            transparent 40%
+        ),
+        radial-gradient(
+            circle at 82% 75%,
+            rgba(35, 61, 50, 0.1),
+            transparent 42%
+        );
 }
 
 .af-catalog-eyebrow {
@@ -6753,7 +6896,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    transition:
+        transform 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease;
 }
 
 .af-quick-cat-pill:hover {
@@ -6796,7 +6942,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     border-radius: 20px;
     border-width: 1.5px;
     box-shadow: 0 10px 26px rgba(35, 61, 50, 0.05);
-    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    transition:
+        transform 0.28s ease,
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
 }
 
 .catalog-card:hover {
@@ -6990,7 +7139,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .af-page-num {
@@ -7009,7 +7161,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     background: linear-gradient(135deg, #233d32 0%, #34604d 100%);
     color: #fcfaf5;
     border-color: transparent;
-    box-shadow: 0 6px 16px rgba(35, 61, 50, 0.24), 0 0 0 2px rgba(214, 183, 125, 0.45);
+    box-shadow:
+        0 6px 16px rgba(35, 61, 50, 0.24),
+        0 0 0 2px rgba(214, 183, 125, 0.45);
 }
 
 .af-page-btn.is-disabled {
@@ -7142,7 +7296,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 
 .af-countdown-num {
     display: block;
-    font-family: 'Playfair Display', serif;
+    font-family: "Playfair Display", serif;
     font-size: 26px;
     font-weight: 700;
     color: #233d32;
@@ -7193,7 +7347,6 @@ a.btn-text.btn-misi .btn-text-arrow {
     }
 }
 
-
 /* =========================================================
    ANIMALFRIENDS - DETAIL HEWAN LUXURY REDESIGN,
    LUCIDE ICONS, PASTEL INFO CARDS, LIGHTBOX & GLOWS
@@ -7212,9 +7365,21 @@ a.btn-text.btn-misi .btn-text-arrow {
     inset: 0;
     pointer-events: none;
     background:
-        radial-gradient(circle at 12% 14%, rgba(214, 183, 125, 0.18), transparent 36%),
-        radial-gradient(circle at 86% 24%, rgba(35, 61, 50, 0.08), transparent 38%),
-        radial-gradient(circle at 22% 76%, rgba(186, 134, 96, 0.1), transparent 38%);
+        radial-gradient(
+            circle at 12% 14%,
+            rgba(214, 183, 125, 0.18),
+            transparent 36%
+        ),
+        radial-gradient(
+            circle at 86% 24%,
+            rgba(35, 61, 50, 0.08),
+            transparent 38%
+        ),
+        radial-gradient(
+            circle at 22% 76%,
+            rgba(186, 134, 96, 0.1),
+            transparent 38%
+        );
 }
 
 .af-detail-container {
@@ -7248,7 +7413,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     font-weight: 700;
     text-decoration: none;
     box-shadow: 0 6px 16px rgba(35, 61, 50, 0.05);
-    transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    transition:
+        transform 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease;
 }
 
 .af-detail-back:hover {
@@ -7271,7 +7439,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     cursor: pointer;
     text-decoration: none;
     box-shadow: 0 6px 18px rgba(35, 61, 50, 0.06);
-    transition: transform 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    transition:
+        transform 0.22s ease,
+        border-color 0.22s ease,
+        color 0.22s ease,
+        box-shadow 0.22s ease;
 }
 
 .af-detail-fav-btn:hover {
@@ -7307,9 +7479,15 @@ a.btn-text.btn-misi .btn-text-arrow {
 .af-gallery-frame {
     padding: 14px;
     border-radius: 26px;
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(247, 241, 229, 0.88));
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.92),
+        rgba(247, 241, 229, 0.88)
+    );
     border: 1.5px solid rgba(214, 183, 125, 0.45);
-    box-shadow: 0 24px 52px rgba(23, 45, 37, 0.12), 0 0 36px rgba(214, 183, 125, 0.18);
+    box-shadow:
+        0 24px 52px rgba(23, 45, 37, 0.12),
+        0 0 36px rgba(214, 183, 125, 0.18);
 }
 
 .af-detail-main-image {
@@ -7325,7 +7503,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     height: 100%;
     object-fit: cover;
     cursor: zoom-in;
-    transition: opacity 0.22s ease, transform 0.55s ease;
+    transition:
+        opacity 0.22s ease,
+        transform 0.55s ease;
 }
 
 .af-detail-main-image:hover img {
@@ -7348,7 +7528,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     font-weight: 700;
     cursor: pointer;
     backdrop-filter: blur(8px);
-    transition: transform 0.2s ease, background 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
 }
 
 .af-gallery-zoom-btn:hover {
@@ -7371,7 +7553,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     justify-content: center;
     cursor: pointer;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
-    transition: transform 0.2s ease, background 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
 }
 
 .af-slider-btn:hover {
@@ -7429,7 +7613,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     background: #eae5d9;
     cursor: pointer;
     opacity: 0.72;
-    transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .af-detail-thumbnail:hover {
@@ -7491,7 +7679,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 .af-detail-title {
     margin: 0 0 6px;
     color: #1f372d;
-    font-family: 'Playfair Display', serif;
+    font-family: "Playfair Display", serif;
     font-size: clamp(34px, 4.2vw, 48px);
     font-weight: 600;
     line-height: 1.12;
@@ -7525,12 +7713,16 @@ a.btn-text.btn-misi .btn-text-arrow {
     border-radius: 20px;
     border: 1.5px solid rgba(35, 61, 50, 0.1);
     box-shadow: 0 10px 26px rgba(23, 45, 37, 0.05);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .af-info-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 18px 34px rgba(23, 45, 37, 0.1), 0 0 24px rgba(214, 183, 125, 0.18);
+    box-shadow:
+        0 18px 34px rgba(23, 45, 37, 0.1),
+        0 0 24px rgba(214, 183, 125, 0.18);
 }
 
 .af-card-sage {
@@ -7590,7 +7782,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 .af-info-card-head h2 {
     margin: 0;
     color: #233d32;
-    font-family: 'Playfair Display', serif;
+    font-family: "Playfair Display", serif;
     font-size: 21px;
     font-weight: 600;
 }
@@ -7695,7 +7887,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     width: 300px;
     height: 300px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(243, 200, 123, 0.24), transparent 70%);
+    background: radial-gradient(
+        circle,
+        rgba(243, 200, 123, 0.24),
+        transparent 70%
+    );
     pointer-events: none;
     animation: af-pulse-glow 6s ease-in-out infinite;
 }
@@ -7721,7 +7917,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 .af-cta-content h2 {
     margin: 0 0 10px;
     color: #fffaf0;
-    font-family: 'Playfair Display', serif;
+    font-family: "Playfair Display", serif;
     font-size: clamp(24px, 3vw, 33px);
     line-height: 1.25;
 }
@@ -7755,13 +7951,20 @@ a.btn-text.btn-misi .btn-text-arrow {
     font-size: 14.5px;
     font-weight: 800;
     text-decoration: none;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22), 0 0 24px rgba(243, 200, 123, 0.32);
-    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.22),
+        0 0 24px rgba(243, 200, 123, 0.32);
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        filter 0.22s ease;
 }
 
 .af-cta-button:hover {
     transform: translateY(-3px) scale(1.02);
-    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28), 0 0 32px rgba(243, 200, 123, 0.5);
+    box-shadow:
+        0 16px 34px rgba(0, 0, 0, 0.28),
+        0 0 32px rgba(243, 200, 123, 0.5);
     filter: brightness(1.04);
 }
 
@@ -7818,7 +8021,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .af-lightbox-close {
@@ -7904,7 +8109,6 @@ a.btn-text.btn-misi .btn-text-arrow {
     }
 }
 
-
 /* ==========================================================================
    REDESAIN PREMIUM 5 HALAMAN: MITRA, DETAIL MITRA, ARTIKEL, DETAIL ARTIKEL, FAQ
    ========================================================================== */
@@ -7912,8 +8116,16 @@ a.btn-text.btn-misi .btn-text-arrow {
 .af-subpage {
     min-height: 82vh;
     background:
-        radial-gradient(circle at 12% 8%, rgba(214, 183, 125, 0.10) 0%, transparent 42%),
-        radial-gradient(circle at 88% 22%, rgba(142, 163, 134, 0.12) 0%, transparent 45%),
+        radial-gradient(
+            circle at 12% 8%,
+            rgba(214, 183, 125, 0.1) 0%,
+            transparent 42%
+        ),
+        radial-gradient(
+            circle at 88% 22%,
+            rgba(142, 163, 134, 0.12) 0%,
+            transparent 45%
+        ),
         #faf8f4;
     color: #24332c;
 }
@@ -7949,7 +8161,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 .af-faq-hero-bg {
     position: absolute;
     inset: 0;
-    background-image: url('/images/bg-faq-questions.jpg');
+    background-image: url("/images/bg-faq-questions.jpg");
     background-size: cover;
     background-position: center;
     opacity: 0.14;
@@ -7969,7 +8181,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     height: 340px;
     top: -120px;
     left: -80px;
-    background: radial-gradient(circle, rgba(214, 183, 125, 0.35), transparent 70%);
+    background: radial-gradient(
+        circle,
+        rgba(214, 183, 125, 0.35),
+        transparent 70%
+    );
 }
 
 .af-hero-glow-2 {
@@ -7977,7 +8193,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     height: 380px;
     bottom: -140px;
     right: -90px;
-    background: radial-gradient(circle, rgba(104, 123, 80, 0.24), transparent 70%);
+    background: radial-gradient(
+        circle,
+        rgba(104, 123, 80, 0.24),
+        transparent 70%
+    );
 }
 
 .af-hero-glow-gold {
@@ -7985,7 +8205,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     height: 420px;
     top: -130px;
     right: 8%;
-    background: radial-gradient(circle, rgba(243, 200, 123, 0.22), transparent 70%);
+    background: radial-gradient(
+        circle,
+        rgba(243, 200, 123, 0.22),
+        transparent 70%
+    );
 }
 
 .af-hero-paw-ornament {
@@ -8096,7 +8320,7 @@ a.btn-text.btn-misi .btn-text-arrow {
     padding: 13px 16px;
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(35, 61, 50, 0.10);
+    border: 1px solid rgba(35, 61, 50, 0.1);
     box-shadow: 0 8px 24px rgba(35, 61, 50, 0.05);
     backdrop-filter: blur(8px);
 }
@@ -8173,7 +8397,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 
 .af-palette-6 {
     background: linear-gradient(155deg, #eef5f1 0%, #e0ece5 100%);
-    border-color: rgba(35, 61, 50, 0.20);
+    border-color: rgba(35, 61, 50, 0.2);
 }
 
 /* --- COLLABORATION PILLARS --- */
@@ -8190,9 +8414,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     gap: 14px;
     padding: 20px 22px;
     border-radius: 18px;
-    border: 1px solid rgba(35, 61, 50, 0.10);
+    border: 1px solid rgba(35, 61, 50, 0.1);
     box-shadow: 0 8px 24px rgba(35, 61, 50, 0.04);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .af-pillar-card:hover {
@@ -8311,7 +8537,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     padding: 0 12px;
     height: 42px;
     color: #5b6257;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .af-search-input-wrap {
@@ -8352,7 +8580,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     text-decoration: none;
     border: none;
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
 }
 
 .af-btn-forest {
@@ -8458,7 +8689,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     border: 1px solid rgba(35, 61, 50, 0.12);
     padding: 24px;
     box-shadow: 0 10px 28px rgba(35, 61, 50, 0.06);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    transition:
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.3s ease;
 }
 
 .af-partner-card:hover {
@@ -8472,7 +8705,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     left: -60%;
     width: 220%;
     height: 220%;
-    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), transparent 55%);
+    background: radial-gradient(
+        circle at 30% 30%,
+        rgba(255, 255, 255, 0.55),
+        transparent 55%
+    );
     opacity: 0;
     transition: opacity 0.35s ease;
     pointer-events: none;
@@ -8650,7 +8887,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .af-btn-detail:hover {
@@ -8669,7 +8908,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     align-items: center;
     justify-content: center;
     text-decoration: none;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
 }
 
 .af-btn-wa-icon:hover {
@@ -8764,7 +9005,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .af-back-pill:hover {
@@ -8868,7 +9111,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 .af-info-panel {
     border-radius: 22px;
     padding: 28px;
-    border: 1px solid rgba(35, 61, 50, 0.10);
+    border: 1px solid rgba(35, 61, 50, 0.1);
     box-shadow: 0 12px 30px rgba(35, 61, 50, 0.05);
 }
 
@@ -8938,7 +9181,7 @@ a.btn-text.btn-misi .btn-text-arrow {
     padding: 13px 15px;
     border-radius: 13px;
     background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(35, 61, 50, 0.10);
+    border: 1px solid rgba(35, 61, 50, 0.1);
     font-size: 13px;
     line-height: 1.6;
     color: #545f55;
@@ -9111,12 +9354,14 @@ a.btn-text.btn-misi .btn-text-arrow {
     border-radius: 18px;
     border: 1px solid rgba(35, 61, 50, 0.12);
     text-decoration: none;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .af-related-mini-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 14px 30px rgba(35, 61, 50, 0.10);
+    box-shadow: 0 14px 30px rgba(35, 61, 50, 0.1);
 }
 
 .af-related-top {
@@ -9253,7 +9498,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     overflow: hidden;
     border: 1px solid rgba(35, 61, 50, 0.12);
     box-shadow: 0 10px 28px rgba(35, 61, 50, 0.06);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    transition:
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.3s ease;
 }
 
 .af-article-card:hover {
@@ -9321,7 +9568,10 @@ a.btn-text.btn-misi .btn-text-arrow {
 .af-cover-pattern {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.2px);
+    background-image: radial-gradient(
+        rgba(255, 255, 255, 0.16) 1.2px,
+        transparent 1.2px
+    );
     background-size: 16px 16px;
     opacity: 0.55;
 }
@@ -9333,7 +9583,7 @@ a.btn-text.btn-misi .btn-text-arrow {
     height: 64px;
     border-radius: 20px;
     background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.30);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -9439,7 +9689,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     font-size: 12px;
     font-weight: 700;
     text-decoration: none;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .af-read-pill:hover {
@@ -9835,12 +10087,14 @@ a.btn-text.btn-misi .btn-text-arrow {
     background: #faf8f4;
     border: 1.5px solid #e2dacb;
     color: #5b6257;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .af-faq-search-input-wrap:focus-within {
     border-color: #233d32;
-    box-shadow: 0 0 0 3px rgba(35, 61, 50, 0.10);
+    box-shadow: 0 0 0 3px rgba(35, 61, 50, 0.1);
 }
 
 .af-faq-search-input-wrap input {
@@ -10004,7 +10258,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 4px 14px rgba(35, 61, 50, 0.03);
-    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
 }
 
 .af-faq-item:hover {
@@ -10041,7 +10298,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: background 0.25s ease, color 0.25s ease;
+    transition:
+        background 0.25s ease,
+        color 0.25s ease;
 }
 
 .af-faq-item.is-open .af-faq-q-icon {
@@ -10068,7 +10327,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease;
 }
 
 .af-faq-item.is-open .af-faq-state-icon {
@@ -10209,7 +10471,6 @@ a.btn-text.btn-misi .btn-text-arrow {
 
 /* --- RESPONSIVE BREAKPOINTS --- */
 @media (max-width: 1024px) {
-
     .af-cards-grid-3,
     .af-collab-pillars {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -10230,7 +10491,6 @@ a.btn-text.btn-misi .btn-text-arrow {
 }
 
 @media (max-width: 768px) {
-
     .af-subpage-container,
     .af-detail-shell,
     .af-article-detail-shell,
@@ -10290,7 +10550,6 @@ a.btn-text.btn-misi .btn-text-arrow {
     }
 }
 
-
 /* ==========================================================================
    BAGIAN 1 & 2: KONTAK SOSMED BERMEREK + PENINGKATAN VISUAL 5 SECTION BERANDA
    ========================================================================== */
@@ -10299,13 +10558,19 @@ a.btn-text.btn-misi .btn-text-arrow {
 .mission-section .mission-decoration {
     color: #1b3b2d;
     opacity: 0.9;
-    text-shadow: 0 12px 30px rgba(27, 59, 45, 0.18), 0 2px 10px rgba(214, 183, 125, 0.22);
-    transition: transform 0.35s ease, text-shadow 0.35s ease;
+    text-shadow:
+        0 12px 30px rgba(27, 59, 45, 0.18),
+        0 2px 10px rgba(214, 183, 125, 0.22);
+    transition:
+        transform 0.35s ease,
+        text-shadow 0.35s ease;
 }
 
 .mission-section:hover .mission-decoration {
     transform: translateY(-3px);
-    text-shadow: 0 16px 36px rgba(27, 59, 45, 0.25), 0 4px 14px rgba(214, 183, 125, 0.3);
+    text-shadow:
+        0 16px 36px rgba(27, 59, 45, 0.25),
+        0 4px 14px rgba(214, 183, 125, 0.3);
 }
 
 /* 2. Shared Rich Section Layers, Glows & Animal Ornaments */
@@ -10314,7 +10579,7 @@ a.btn-text.btn-misi .btn-text-arrow {
     overflow: hidden;
 }
 
-.af-home-rich-section>*:not(.af-sec-glow):not(.af-sec-ornament) {
+.af-home-rich-section > *:not(.af-sec-glow):not(.af-sec-ornament) {
     position: relative;
     z-index: 2;
 }
@@ -10332,7 +10597,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     height: 420px;
     top: -120px;
     left: -100px;
-    background: radial-gradient(circle, rgba(91, 145, 179, 0.30), transparent 70%);
+    background: radial-gradient(
+        circle,
+        rgba(91, 145, 179, 0.3),
+        transparent 70%
+    );
 }
 
 .af-sec-glow-sage {
@@ -10340,7 +10609,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     height: 440px;
     bottom: -130px;
     right: -90px;
-    background: radial-gradient(circle, rgba(104, 143, 102, 0.26), transparent 70%);
+    background: radial-gradient(
+        circle,
+        rgba(104, 143, 102, 0.26),
+        transparent 70%
+    );
 }
 
 .af-sec-glow-peach {
@@ -10348,7 +10621,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     height: 400px;
     top: -110px;
     left: -80px;
-    background: radial-gradient(circle, rgba(226, 154, 122, 0.30), transparent 70%);
+    background: radial-gradient(
+        circle,
+        rgba(226, 154, 122, 0.3),
+        transparent 70%
+    );
 }
 
 .af-sec-glow-gold {
@@ -10356,7 +10633,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     height: 420px;
     bottom: -120px;
     right: -60px;
-    background: radial-gradient(circle, rgba(235, 194, 118, 0.32), transparent 70%);
+    background: radial-gradient(
+        circle,
+        rgba(235, 194, 118, 0.32),
+        transparent 70%
+    );
 }
 
 .af-sec-ornament {
@@ -10393,8 +10674,16 @@ a.btn-text.btn-misi .btn-text-arrow {
 /* 3. Guide Section ("A Thoughtful Way to Adopt / A little journey...") */
 .guide-section.af-home-rich-section {
     background:
-        radial-gradient(circle at 82% 18%, rgba(214, 183, 125, 0.18), transparent 42%),
-        radial-gradient(circle at 14% 78%, rgba(91, 138, 168, 0.22), transparent 46%),
+        radial-gradient(
+            circle at 82% 18%,
+            rgba(214, 183, 125, 0.18),
+            transparent 42%
+        ),
+        radial-gradient(
+            circle at 14% 78%,
+            rgba(91, 138, 168, 0.22),
+            transparent 46%
+        ),
         linear-gradient(145deg, #d7e5ed 0%, #e5efe6 48%, #f7f1e3 100%);
     border-top: 1px solid rgba(35, 61, 50, 0.06);
     border-bottom: 1px solid rgba(35, 61, 50, 0.06);
@@ -10404,7 +10693,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(35, 61, 50, 0.06) 1px, transparent 1px);
+    background-image: radial-gradient(
+        rgba(35, 61, 50, 0.06) 1px,
+        transparent 1px
+    );
     background-size: 22px 22px;
     pointer-events: none;
     z-index: 0;
@@ -10417,19 +10709,29 @@ a.btn-text.btn-misi .btn-text-arrow {
     padding: 14px 16px;
     box-shadow: 0 8px 22px rgba(35, 61, 50, 0.05);
     backdrop-filter: blur(8px);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .guide-section .guide-step:hover {
     transform: translateX(6px);
-    box-shadow: 0 12px 28px rgba(35, 61, 50, 0.10);
+    box-shadow: 0 12px 28px rgba(35, 61, 50, 0.1);
 }
 
 /* 4. Story Section ("Little Paws, Big Stories") */
 .story-section.af-home-rich-section {
     background:
-        radial-gradient(circle at 18% 20%, rgba(236, 178, 148, 0.30), transparent 44%),
-        radial-gradient(circle at 86% 80%, rgba(243, 200, 123, 0.34), transparent 48%),
+        radial-gradient(
+            circle at 18% 20%,
+            rgba(236, 178, 148, 0.3),
+            transparent 44%
+        ),
+        radial-gradient(
+            circle at 86% 80%,
+            rgba(243, 200, 123, 0.34),
+            transparent 48%
+        ),
         linear-gradient(140deg, #faf0e2 0%, #f3dec6 48%, #f6e7dc 100%);
 }
 
@@ -10437,7 +10739,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(139, 94, 60, 0.07) 1.2px, transparent 1.2px);
+    background-image: radial-gradient(
+        rgba(139, 94, 60, 0.07) 1.2px,
+        transparent 1.2px
+    );
     background-size: 24px 24px;
     pointer-events: none;
     z-index: 0;
@@ -10448,9 +10753,11 @@ a.btn-text.btn-misi .btn-text-arrow {
     border: 1px solid rgba(214, 183, 125, 0.42);
     border-radius: 24px;
     padding: 36px 34px;
-    box-shadow: 0 18px 42px rgba(96, 62, 34, 0.10);
+    box-shadow: 0 18px 42px rgba(96, 62, 34, 0.1);
     backdrop-filter: blur(8px);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
 }
 
 .story-section .story-quote:hover {
@@ -10465,8 +10772,16 @@ a.btn-text.btn-misi .btn-text-arrow {
 /* 5. Partner Section ("Better Together") */
 .partner-section.af-home-rich-section {
     background:
-        radial-gradient(circle at 15% 22%, rgba(142, 175, 134, 0.25), transparent 44%),
-        radial-gradient(circle at 88% 76%, rgba(214, 183, 125, 0.24), transparent 46%),
+        radial-gradient(
+            circle at 15% 22%,
+            rgba(142, 175, 134, 0.25),
+            transparent 44%
+        ),
+        radial-gradient(
+            circle at 88% 76%,
+            rgba(214, 183, 125, 0.24),
+            transparent 46%
+        ),
         linear-gradient(145deg, #dfeae0 0%, #edf2e7 52%, #f8f4e9 100%);
 }
 
@@ -10474,7 +10789,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(35, 61, 50, 0.06) 1px, transparent 1px);
+    background-image: radial-gradient(
+        rgba(35, 61, 50, 0.06) 1px,
+        transparent 1px
+    );
     background-size: 20px 20px;
     pointer-events: none;
     z-index: 0;
@@ -10485,7 +10803,10 @@ a.btn-text.btn-misi .btn-text-arrow {
     background: rgba(255, 255, 255, 0.78);
     border: 1px solid rgba(35, 61, 50, 0.12);
     box-shadow: 0 6px 16px rgba(35, 61, 50, 0.05);
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
 }
 
 .af-home-partner-link:hover {
@@ -10497,8 +10818,16 @@ a.btn-text.btn-misi .btn-text-arrow {
 /* 6. Education / Artikel Section */
 .education-section.af-home-rich-section {
     background:
-        radial-gradient(circle at 16% 18%, rgba(142, 163, 134, 0.22), transparent 42%),
-        radial-gradient(circle at 86% 82%, rgba(232, 185, 162, 0.28), transparent 46%),
+        radial-gradient(
+            circle at 16% 18%,
+            rgba(142, 163, 134, 0.22),
+            transparent 42%
+        ),
+        radial-gradient(
+            circle at 86% 82%,
+            rgba(232, 185, 162, 0.28),
+            transparent 46%
+        ),
         linear-gradient(150deg, #f4eee1 0%, #e8efe4 52%, #f9efe4 100%);
 }
 
@@ -10533,7 +10862,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     border-radius: 22px !important;
     border: 1px solid rgba(35, 61, 50, 0.12) !important;
     box-shadow: 0 12px 30px rgba(35, 61, 50, 0.07);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    transition:
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.3s ease;
 }
 
 .af-home-edu-card:hover {
@@ -10632,7 +10963,9 @@ a.btn-text.btn-misi .btn-text-arrow {
     font-size: 12.5px;
     font-weight: 700;
     text-decoration: none;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .af-home-edu-btn:hover {
@@ -10709,7 +11042,12 @@ a.btn-text.btn-misi .btn-text-arrow {
     justify-content: center;
     border: 1px solid rgba(255, 255, 255, 0.22);
     color: #ffffff;
-    transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, filter 0.22s ease;
+    transition:
+        transform 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease,
+        filter 0.22s ease;
 }
 
 .af-footer .footer-social .af-social-btn:hover {
@@ -10720,7 +11058,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 
 .af-footer .footer-social .af-social-instagram {
     background: linear-gradient(135deg, #f9ce34, #ee2a7b, #6228d7);
-    box-shadow: 0 4px 12px rgba(238, 42, 123, 0.30);
+    box-shadow: 0 4px 12px rgba(238, 42, 123, 0.3);
 }
 
 .af-footer .footer-social .af-social-instagram:hover {
@@ -10736,12 +11074,12 @@ a.btn-text.btn-misi .btn-text-arrow {
 .af-footer .footer-social .af-social-twitter:hover {
     background: #000000;
     border-color: rgba(255, 255, 255, 0.55);
-    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.20);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
 }
 
 .af-footer .footer-social .af-social-facebook {
     background: #1877f2;
-    box-shadow: 0 4px 12px rgba(24, 119, 242, 0.30);
+    box-shadow: 0 4px 12px rgba(24, 119, 242, 0.3);
 }
 
 .af-footer .footer-social .af-social-facebook:hover {
@@ -10751,7 +11089,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 .af-footer .footer-social .af-social-tiktok {
     background: #010101;
     color: #25f4ee;
-    border-color: rgba(254, 44, 85, 0.50);
+    border-color: rgba(254, 44, 85, 0.5);
     box-shadow: 0 4px 12px rgba(37, 244, 238, 0.22);
 }
 
@@ -10763,7 +11101,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 
 .af-footer .footer-social .af-social-youtube {
     background: #ff0000;
-    box-shadow: 0 4px 12px rgba(255, 0, 0, 0.30);
+    box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);
 }
 
 .af-footer .footer-social .af-social-youtube:hover {
@@ -10772,7 +11110,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 
 .af-footer .footer-social .af-social-whatsapp {
     background: #25d366;
-    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.30);
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
 }
 
 .af-footer .footer-social .af-social-whatsapp:hover {
@@ -10781,7 +11119,7 @@ a.btn-text.btn-misi .btn-text-arrow {
 
 .af-footer .footer-social .af-social-email {
     background: #ea4335;
-    box-shadow: 0 4px 12px rgba(234, 67, 53, 0.30);
+    box-shadow: 0 4px 12px rgba(234, 67, 53, 0.3);
 }
 
 .af-footer .footer-social .af-social-email:hover {
@@ -10841,7 +11179,6 @@ a.btn-text.btn-misi .btn-text-arrow {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
     .mission-section .mission-decoration,
     .guide-section .guide-step,
     .story-section .story-quote,
