@@ -49,13 +49,42 @@ class FaqController extends Controller
             $query->where('is_active', false);
         }
 
-        $faqs = $query
-            ->orderByRaw('CASE WHEN category REGEXP "^[0-9]+" THEN 0 ELSE 1 END, CAST(category AS UNSIGNED) ASC')
-            ->orderBy('category')
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->paginate(20)
-            ->withQueryString();
+        $allFaqs = $query->get()
+            ->sort(function ($a, $b) {
+                $catA = (string) ($a->category ?? '');
+                $catB = (string) ($b->category ?? '');
+                $numA = preg_match('/^\d+/', $catA, $mA) ? (int) $mA[0] : PHP_INT_MAX;
+                $numB = preg_match('/^\d+/', $catB, $mB) ? (int) $mB[0] : PHP_INT_MAX;
+
+                if ($numA !== $numB) {
+                    return $numA <=> $numB;
+                }
+
+                $cmpCat = strnatcasecmp($catA, $catB);
+                if ($cmpCat !== 0) {
+                    return $cmpCat;
+                }
+
+                if ((int) $a->sort_order !== (int) $b->sort_order) {
+                    return (int) $a->sort_order <=> (int) $b->sort_order;
+                }
+
+                return (int) $a->id <=> (int) $b->id;
+            })
+            ->values();
+
+        $perPage = 20;
+        $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
+        $faqs = new \Illuminate\Pagination\LengthAwarePaginator(
+            $allFaqs->forPage($currentPage, $perPage)->values(),
+            $allFaqs->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => \Illuminate\Pagination\Paginator::resolveCurrentPath(),
+                'query' => $request->query(),
+            ]
+        );
         $categories = Faq::distinct()->pluck('category')->filter()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values();
 
         $counts = [

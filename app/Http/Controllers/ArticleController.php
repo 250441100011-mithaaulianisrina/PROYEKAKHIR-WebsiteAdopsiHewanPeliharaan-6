@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Article;
+use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -119,7 +120,7 @@ class ArticleController extends Controller
 
         $thumbPath = null;
         if ($request->hasFile('thumbnail')) {
-            $thumbPath = $request->file('thumbnail')->store('articles', 'public');
+            $thumbPath = $request->file('thumbnail')->store('articles', MediaUrl::mediaDisk());
         }
 
         $slug = !empty($validated['slug'])
@@ -189,10 +190,8 @@ class ArticleController extends Controller
 
         $thumbPath = $article->thumbnail_path;
         if ($request->hasFile('thumbnail')) {
-            if ($article->thumbnail_path && Storage::disk('public')->exists($article->thumbnail_path)) {
-                Storage::disk('public')->delete($article->thumbnail_path);
-            }
-            $thumbPath = $request->file('thumbnail')->store('articles', 'public');
+            MediaUrl::deleteIfExists($article->thumbnail_path);
+            $thumbPath = $request->file('thumbnail')->store('articles', MediaUrl::mediaDisk());
         }
 
         $article->update([
@@ -226,9 +225,7 @@ class ArticleController extends Controller
     {
         $title = $article->title;
 
-        if ($article->thumbnail_path && Storage::disk('public')->exists($article->thumbnail_path)) {
-            Storage::disk('public')->delete($article->thumbnail_path);
-        }
+        MediaUrl::deleteIfExists($article->thumbnail_path);
 
         $article->delete();
 

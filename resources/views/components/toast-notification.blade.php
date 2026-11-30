@@ -29,7 +29,7 @@
         @if (session('info'))
             addToast(@js(session('info')), 'info');
         @endif
-        @if ($errors->any())
+        @if (isset($errors) && $errors->any())
             addToast(@js($errors->first()), 'error');
         @endif
     "

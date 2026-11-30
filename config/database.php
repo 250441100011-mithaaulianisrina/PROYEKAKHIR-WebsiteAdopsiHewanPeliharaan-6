@@ -97,6 +97,17 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'options' => extension_loaded('pdo_pgsql') ? array_filter([
+                \PDO::ATTR_EMULATE_PREPARES => filter_var(
+                    env(
+                        'DB_PGSQL_EMULATE_PREPARES',
+                        (string) env('DB_PORT', '5432') === '6543'
+                            || str_contains((string) env('DB_URL', ''), ':6543')
+                            || str_contains((string) env('DB_URL', ''), 'pgbouncer=true')
+                    ),
+                    FILTER_VALIDATE_BOOLEAN
+                ),
+            ], fn ($v) => $v === true) : [],
         ],
 
         'sqlsrv' => [
