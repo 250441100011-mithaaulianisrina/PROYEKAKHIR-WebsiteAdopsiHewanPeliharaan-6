@@ -17,9 +17,9 @@
     <div x-data="{
         createModal: false,
         editModal: false,
-        editArt: { id: null, title: '', slug: '', category: 'Edukasi', excerpt: '', content: '', published_at: '', scheduled_at: '' },
+        editArt: { id: null, title: '', slug: '', category: 'Edukasi', excerpt: '', content: '', published_at: '', scheduled_at: '', updatePublicationSchedule: false },
         openEdit(art) {
-            this.editArt = { ...art };
+            this.editArt = { ...art, updatePublicationSchedule: false };
             this.editModal = true;
         },
         insertTag(targetId, before, after = '') {
@@ -109,8 +109,8 @@
                                 <td class="px-4 py-3.5 text-stone-700 font-medium">{{ $article->author->name ?? 'Admin' }}</td>
                                 <td class="px-4 py-3.5 font-bold text-[#233d32]">{{ number_format($article->views_count) }}</td>
                                 <td class="px-4 py-3.5">
-                                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                        Terbit
+                                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $article->scheduled_at && $article->scheduled_at->isFuture() ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">
+                                        {{ $article->scheduled_at && $article->scheduled_at->isFuture() ? 'Terjadwal' : 'Terbit' }}
                                     </span>
                                 </td>
                                 <td class="px-4 py-3.5 text-stone-500">
@@ -118,11 +118,19 @@
                                 </td>
                                 <td class="px-4 py-3.5 text-right">
                                     <div class="inline-flex items-center justify-end gap-1.5">
-                                        <a href="{{ route('articles.show', $article->slug) }}" target="_blank"
-                                           class="p-1.5 rounded-lg border border-stone-200 text-sky-600 hover:bg-sky-50 hover:border-sky-200 transition-colors"
-                                           title="Lihat Artikel di Publik">
-                                            <x-lucide-icon name="eye" size="13" />
-                                        </a>
+                                        @if ($article->scheduled_at && $article->scheduled_at->isFuture())
+                                            <button type="button" disabled
+                                                    class="p-1.5 rounded-lg border border-stone-200 text-stone-400 cursor-not-allowed"
+                                                    title="Artikel baru dapat dilihat publik setelah jadwal terbit.">
+                                                <x-lucide-icon name="eye" size="13" />
+                                            </button>
+                                        @else
+                                            <a href="{{ route('articles.show', $article->slug) }}" target="_blank"
+                                               class="p-1.5 rounded-lg border border-stone-200 text-sky-600 hover:bg-sky-50 hover:border-sky-200 transition-colors"
+                                               title="Lihat Artikel di Publik">
+                                                <x-lucide-icon name="eye" size="13" />
+                                            </a>
+                                        @endif
 
                                         <button type="button"
                                                 @click="openEdit({
@@ -146,7 +154,7 @@
                                             <button type="button"
                                                     @click="$dispatch('open-confirm-modal', {
                                                         title: 'Hapus Artikel',
-                                                        message: 'Hapus artikel \"{{ addslashes($article->title) }}\" secara permanen? Artikel dan gambarnya tidak dapat dikembalikan.',
+                                                        message: @js('Hapus artikel "' . $article->title . '" secara permanen? Artikel dan gambarnya tidak dapat dikembalikan.'),
                                                         confirmText: 'Ya, Hapus',
                                                         confirmType: 'danger',
                                                         targetForm: '#del-art-{{ $article->id }}'
@@ -253,7 +261,7 @@
                                     <button type="button" @click="insertTag('create-article-content', '<strong>', '</strong>')" class="px-2 py-0.5 rounded bg-[#F0E2C7] hover:bg-[#e4cfa9] text-[#193027] font-bold">B</button>
                                     <button type="button" @click="insertTag('create-article-content', '<em>', '</em>')" class="px-2 py-0.5 rounded bg-[#F0E2C7] hover:bg-[#e4cfa9] text-[#193027] italic">I</button>
                                     <button type="button" @click="insertTag('create-article-content', '<ul>\n  <li>', '</li>\n</ul>')" class="px-2 py-0.5 rounded bg-[#F0E2C7] hover:bg-[#e4cfa9] text-[#193027]">List</button>
-                                    <button type="button" @click="insertTag('create-article-content', '<a href=\"https://\">', '</a>')" class="px-2 py-0.5 rounded bg-[#F0E2C7] hover:bg-[#e4cfa9] text-[#193027]">Link</button>
+                                    <button type="button" @click="insertTag('create-article-content', '<a href=&quot;https://&quot;>', '</a>')" class="px-2 py-0.5 rounded bg-[#F0E2C7] hover:bg-[#e4cfa9] text-[#193027]">Link</button>
                                 </div>
                             </div>
                             <textarea id="create-article-content" name="content" rows="7" required class="w-full rounded-xl bg-white border-[#CDB58F] text-xs font-mono">{{ old('content') }}</textarea>
@@ -319,6 +327,11 @@
                             <x-lucide-icon name="calendar" size="13" class="text-[#d99b26]" />
                             <span>Publikasi &amp; Gambar Sampul</span>
                         </p>
+                        <label class="flex items-start gap-2 text-xs font-semibold text-stone-700">
+                            <input type="checkbox" x-model="editArt.updatePublicationSchedule" class="mt-0.5 rounded border-[#CDB58F] text-[#311b47] focus:ring-[#311b47]">
+                            <span>Ubah tanggal publikasi atau jadwal terbit</span>
+                        </label>
+                        <p class="text-[11px] text-stone-500">Biarkan tidak dicentang jika hanya mengubah judul atau isi artikel agar jadwal yang sudah tersimpan tidak berubah.</p>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block font-semibold text-stone-700 mb-1">Ganti Gambar Sampul</label>
@@ -326,11 +339,11 @@
                             </div>
                             <div>
                                 <label class="block font-semibold text-stone-700 mb-1">Tanggal Publikasi</label>
-                                <input type="datetime-local" name="published_at" x-model="editArt.published_at" class="w-full rounded-xl bg-white border-[#CDB58F] text-xs">
+                                <input type="datetime-local" name="published_at" x-model="editArt.published_at" :disabled="!editArt.updatePublicationSchedule" class="w-full rounded-xl bg-white border-[#CDB58F] text-xs">
                             </div>
                             <div>
                                 <label class="block font-semibold text-stone-700 mb-1">Jadwal Terbit</label>
-                                <input type="datetime-local" name="scheduled_at" x-model="editArt.scheduled_at" class="w-full rounded-xl bg-white border-[#CDB58F] text-xs">
+                                <input type="datetime-local" name="scheduled_at" x-model="editArt.scheduled_at" :disabled="!editArt.updatePublicationSchedule" class="w-full rounded-xl bg-white border-[#CDB58F] text-xs">
                             </div>
                         </div>
                     </div>

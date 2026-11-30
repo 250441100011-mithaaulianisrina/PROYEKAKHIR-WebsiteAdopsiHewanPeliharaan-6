@@ -349,4 +349,19 @@ class DashboardController extends Controller
             'recommendedAnnouncements'
         ));
     }
+
+    /**
+     * Menampilkan dashboard melalui URL dengan ID member setelah memeriksa kepemilikan.
+     */
+    public function memberForUser(Request $request, User $user): View
+    {
+        $this->ensureOwnUser($request, $user);
+
+        return $this->member($request);
+    }
+
+    public function rejectStaffAccessToMemberDashboard(User $user): never
+    {
+        abort(403, 'Dashboard member tidak dapat diakses melalui dashboard staf.');
+    }
 }

@@ -6,6 +6,7 @@ use App\Models\AdoptionAnnouncement;
 use App\Models\AdoptionApplication;
 use App\Models\ApplicationDocument;
 use App\Models\ActivityLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -37,6 +38,13 @@ class AdoptionApplicationController extends Controller
             ->withQueryString();
 
         return view('applications.index', compact('applications', 'statusFilter'));
+    }
+
+    public function indexForUser(Request $request, User $user): View
+    {
+        $this->ensureOwnUser($request, $user);
+
+        return $this->index($request);
     }
 
     /**
@@ -110,18 +118,18 @@ class AdoptionApplicationController extends Controller
             // Bagian 1: Identitas & Domisili
             'applicant_phone' => ['required', 'string', 'max:30'],
             'applicant_age' => ['required', 'integer', 'min:17', 'max:100'],
-            'applicant_address' => ['required', 'string', 'max:1000'],
-            'applicant_city' => ['required', 'string', 'max:100'],
+            'applicant_address' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:1000'],
+            'applicant_city' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
 
             // Bagian 2: Kondisi Tempat Tinggal
-            'housing_type' => ['required', 'string', 'max:50'], // rumah_sendiri, rumah_keluarga, kontrak, kos_apartemen
+            'housing_type' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:50'], // rumah_sendiri, rumah_keluarga, kontrak, kos_apartemen
             'housing_permission' => ['required', 'string', 'in:yes,uncertain,no'],
 
             // Bagian 3: Pengalaman & Kesiapan
             'has_pet_experience' => ['required', 'string', 'in:yes,no'],
-            'reason' => ['required', 'string', 'min:20', 'max:5000'],
-            'care_plan' => ['required', 'string', 'min:20', 'max:5000'],
-            'financial_readiness' => ['required', 'string', 'max:1000'],
+            'reason' => ['required', 'string', new \App\Rules\ContainsLetters(), 'min:20', 'max:5000'],
+            'care_plan' => ['required', 'string', new \App\Rules\ContainsLetters(), 'min:20', 'max:5000'],
+            'financial_readiness' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:1000'],
 
             // Dokumen Pendukung (Opsional / Dianjurkan)
             'document' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:3072'],
@@ -285,13 +293,13 @@ class AdoptionApplicationController extends Controller
 
         $validated = $request->validate([
             'applicant_phone' => ['required', 'string', 'max:30'],
-            'applicant_address' => ['required', 'string', 'max:1000'],
-            'applicant_city' => ['required', 'string', 'max:100'],
-            'housing_type' => ['required', 'string', 'max:50'],
+            'applicant_address' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:1000'],
+            'applicant_city' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'housing_type' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:50'],
             'housing_permission' => ['required', 'string', 'in:yes,uncertain,no'],
-            'pet_experience' => ['nullable', 'string', 'max:2000'],
-            'motivation' => ['required', 'string', 'max:2000'],
-            'revision_note' => ['nullable', 'string', 'max:1000'],
+            'pet_experience' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
+            'motivation' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
+            'revision_note' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:1000'],
             'document' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:3072'],
         ], [
             'applicant_phone.required' => 'Nomor telepon / WhatsApp aktif wajib diisi.',

@@ -55,10 +55,10 @@ class AdoptionApplicationController extends Controller
         }
 
         $validated = $request->validate([
-            'reason' => ['required', 'string', 'min:20', 'max:5000'],
-            'experience' => ['nullable', 'string', 'max:3000'],
-            'living_environment' => ['nullable', 'string', 'max:3000'],
-            'care_plan' => ['nullable', 'string', 'max:5000'],
+            'reason' => ['required', 'string', new \App\Rules\ContainsLetters(), 'min:20', 'max:5000'],
+            'experience' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:3000'],
+            'living_environment' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:3000'],
+            'care_plan' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:5000'],
         ], [
             'reason.required' => 'Alasan mengadopsi wajib diisi.',
             'reason.min' => 'Alasan mengadopsi minimal 20 karakter.',

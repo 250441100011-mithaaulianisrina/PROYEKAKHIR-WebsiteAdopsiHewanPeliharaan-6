@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +57,13 @@ class NotificationController extends Controller
             'unreadCount',
             'existingConversationIds'
         ));
+    }
+
+    public function indexForUser(Request $request, User $user): View
+    {
+        $this->ensureOwnUser($request, $user);
+
+        return $this->index($request);
     }
 
     /**

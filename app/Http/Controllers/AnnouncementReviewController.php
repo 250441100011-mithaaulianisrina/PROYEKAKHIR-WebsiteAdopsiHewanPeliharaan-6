@@ -93,7 +93,7 @@ class AnnouncementReviewController extends Controller
     public function approve(Request $request, AdoptionAnnouncement $announcement)
     {
         $validated = $request->validate([
-            'notes' => ['nullable', 'string', 'max:2000'],
+            'notes' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
         ]);
 
         $announcement = DB::transaction(function () use ($announcement, $validated) {
@@ -171,7 +171,7 @@ class AnnouncementReviewController extends Controller
     public function reject(Request $request, AdoptionAnnouncement $announcement)
     {
         $validated = $request->validate([
-            'notes' => ['required', 'string', 'min:5', 'max:2000'],
+            'notes' => ['required', 'string', new \App\Rules\ContainsLetters(), 'min:5', 'max:2000'],
         ], [
             'notes.required' => 'Alasan penolakan wajib dicantumkan agar pemilik hewan memahaminya.',
             'notes.min' => 'Alasan penolakan minimal 5 karakter.',
@@ -252,7 +252,7 @@ class AnnouncementReviewController extends Controller
     public function requestRevision(Request $request, AdoptionAnnouncement $announcement)
     {
         $validated = $request->validate([
-            'notes' => ['required', 'string', 'min:5', 'max:2000'],
+            'notes' => ['required', 'string', new \App\Rules\ContainsLetters(), 'min:5', 'max:2000'],
         ], [
             'notes.required' => 'Catatan revisi wajib diisi agar pemilik dapat memperbaikinya.',
             'notes.min' => 'Catatan revisi minimal 5 karakter.',
@@ -336,7 +336,7 @@ class AnnouncementReviewController extends Controller
             'extend_days' => ['nullable', 'integer', Rule::in([7, 14, 30])],
             'expires_at' => ['nullable', 'date'],
             'owner_approved' => ['accepted'],
-            'reason' => ['required', 'string', 'min:5', 'max:1000'],
+            'reason' => ['required', 'string', new \App\Rules\ContainsLetters(), 'min:5', 'max:1000'],
         ], [
             'owner_approved.accepted' => 'Persetujuan pemilik hewan wajib dikonfirmasi sebelum memperbarui deadline.',
             'reason.required' => 'Alasan perubahan deadline wajib diisi.',

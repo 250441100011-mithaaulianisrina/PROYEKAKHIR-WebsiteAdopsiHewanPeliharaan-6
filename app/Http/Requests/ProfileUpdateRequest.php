@@ -16,7 +16,7 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
             'email' => [
                 'required',
                 'string',
@@ -27,9 +27,9 @@ class ProfileUpdateRequest extends FormRequest
             ],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'address' => ['nullable', 'string', 'max:1000'],
-            'city' => ['nullable', 'string', 'max:100'],
-            'province' => ['nullable', 'string', 'max:100'],
+            'address' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:1000'],
+            'city' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'province' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
             'remove_avatar' => ['nullable', 'boolean'],
         ];
     }

@@ -114,6 +114,51 @@ class EndToEndAdoptionFlowsTest extends TestCase
         ]);
     }
 
+    public function test_adoption_application_narratives_reject_numeric_only_and_accept_numbers_in_text(): void
+    {
+        $announcement = $this->createPendingAnnouncement('Simba', 'adopsi-simba-validasi');
+        $announcement->update([
+            'review_status' => 'approved',
+            'publication_status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $applicationUrl = route('member.applications.store', $announcement->slug);
+        $payload = [
+            'applicant_phone' => '081298765432',
+            'applicant_age' => 25,
+            'applicant_address' => 'Jl. Kenanga No. 2',
+            'applicant_city' => 'Jakarta Selatan',
+            'housing_type' => 'Rumah Sendiri',
+            'housing_permission' => 'yes',
+            'has_pet_experience' => 'yes',
+            'reason' => 'Saya ingin memberi rumah aman untuk Simba dan merawatnya setiap hari.',
+            'care_plan' => 'Saya akan membawa Simba ke klinik dalam 24 jam jika sakit.',
+            'financial_readiness' => 'Saya siapkan Rp 500.000 per bulan untuk pakan dan vaksin.',
+        ];
+
+        foreach (['reason', 'care_plan', 'financial_readiness'] as $field) {
+            $numericOnlyPayload = $payload;
+            $numericOnlyPayload[$field] = str_repeat('1234567890', 2);
+
+            $this->withSession([])
+                ->actingAs($this->adopter)
+                ->from(route('member.applications.create', $announcement->slug))
+                ->post($applicationUrl, $numericOnlyPayload)
+                ->assertSessionHasErrors($field);
+        }
+
+        $this->withSession([])
+            ->actingAs($this->adopter)
+            ->post($applicationUrl, $payload)
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('adoption_applications', [
+            'adoption_announcement_id' => $announcement->id,
+            'applicant_id' => $this->adopter->id,
+        ]);
+    }
+
     public function test_announcement_approve_publishes_to_catalog_removes_from_pending_and_prevents_duplicates(): void
     {
         $announcement = $this->createPendingAnnouncement('Milo', 'adopsi-milo');

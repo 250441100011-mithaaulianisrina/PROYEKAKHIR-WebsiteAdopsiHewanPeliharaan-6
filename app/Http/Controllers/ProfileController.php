@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\ActivityLog;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +25,13 @@ class ProfileController extends Controller
             'user' => $user,
             'roleName' => $user->getRoleNames()->first() ?? 'Member',
         ]);
+    }
+
+    public function editForUser(Request $request, User $user): View
+    {
+        $this->ensureOwnUser($request, $user);
+
+        return $this->edit($request);
     }
 
     /**

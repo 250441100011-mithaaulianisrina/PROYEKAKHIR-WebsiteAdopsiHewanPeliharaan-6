@@ -107,11 +107,11 @@ class ArticleController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:articles,slug'],
-            'category' => ['required', 'string', 'max:100'],
-            'excerpt' => ['required', 'string', 'max:500'],
-            'content' => ['required', 'string'],
+            'title' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
+            'slug' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:255', 'unique:articles,slug'],
+            'category' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'excerpt' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:500'],
+            'content' => ['required', 'string', new \App\Rules\ContainsLetters()],
             'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'published_at' => ['nullable', 'date'],
             'scheduled_at' => ['nullable', 'date'],
@@ -157,19 +157,23 @@ class ArticleController extends Controller
     public function update(Request $request, Article $article)
     {
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', Rule::unique('articles', 'slug')->ignore($article->id)],
-            'category' => ['required', 'string', 'max:100'],
-            'excerpt' => ['required', 'string', 'max:500'],
-            'content' => ['required', 'string'],
+            'title' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
+            'slug' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:255', Rule::unique('articles', 'slug')->ignore($article->id)],
+            'category' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'excerpt' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:500'],
+            'content' => ['required', 'string', new \App\Rules\ContainsLetters()],
             'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'published_at' => ['nullable', 'date'],
             'scheduled_at' => ['nullable', 'date'],
         ], $this->articleValidationMessages());
 
         $newSlug = !empty($validated['slug']) ? Str::slug($validated['slug']) : $article->slug;
-        $newPublishedAt = $validated['published_at'] ?? $article->published_at;
-        $newScheduledAt = $validated['scheduled_at'] ?? null;
+        $newPublishedAt = \array_key_exists('published_at', $validated)
+            ? ($validated['published_at'] ?? $article->published_at)
+            : $article->published_at;
+        $newScheduledAt = \array_key_exists('scheduled_at', $validated)
+            ? $validated['scheduled_at']
+            : $article->scheduled_at;
 
         if (!$this->hasFormChanges([
             [$article->title, $validated['title']],
@@ -200,8 +204,8 @@ class ArticleController extends Controller
             'thumbnail_path' => $thumbPath,
             'status' => 'published',
             'is_published' => true,
-            'published_at' => $validated['published_at'] ?? $article->published_at ?? now(),
-            'scheduled_at' => $validated['scheduled_at'] ?? null,
+            'published_at' => $newPublishedAt ?? now(),
+            'scheduled_at' => $newScheduledAt,
         ]);
 
         ActivityLog::record(

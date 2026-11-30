@@ -95,6 +95,7 @@ class AdoptionApplicationReviewController extends Controller
                 Rule::requiredIf(fn () => in_array($request->status, ['revision_requested', 'rejected'])),
                 'nullable',
                 'string',
+                new \App\Rules\ContainsLetters(),
                 'max:2500'
             ],
         ], [

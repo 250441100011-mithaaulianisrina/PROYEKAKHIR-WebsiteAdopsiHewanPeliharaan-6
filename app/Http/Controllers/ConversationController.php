@@ -99,6 +99,13 @@ class ConversationController extends Controller
         return view('conversations.index', compact('totalUnread'));
     }
 
+    public function indexForUser(Request $request, User $user): View|RedirectResponse
+    {
+        $this->ensureOwnUser($request, $user);
+
+        return $this->index($request);
+    }
+
     /**
      * Petugas: Inbox konsultasi Chat Internal
      */
@@ -185,7 +192,7 @@ class ConversationController extends Controller
         $validated = $request->validate([
             'is_enabled' => ['nullable', 'boolean'],
             'polling_interval_seconds' => ['required', 'integer', 'min:2', 'max:30'],
-            'welcome_banner_text' => ['nullable', 'string', 'max:300'],
+            'welcome_banner_text' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:300'],
         ], [
             'polling_interval_seconds.required' => 'Interval pembaruan chat wajib diisi.',
             'polling_interval_seconds.integer' => 'Interval pembaruan chat harus berupa angka.',
@@ -483,7 +490,7 @@ class ConversationController extends Controller
         }
 
         $validated = $request->validate([
-            'message' => ['required', 'string', 'max:2000'],
+            'message' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
             'pending_announcement_id' => ['nullable', 'integer', 'exists:adoption_announcements,id'],
         ], [
             'message.required' => 'Silakan tulis pesan Anda terlebih dahulu.',
@@ -590,7 +597,7 @@ class ConversationController extends Controller
         Gate::authorize('sendMessage', $conversation);
 
         $validated = $request->validate([
-            'message' => ['required', 'string', 'max:2000'],
+            'message' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
             'pending_announcement_id' => ['nullable', 'integer', 'exists:adoption_announcements,id'],
         ], [
             'message.required' => 'Silakan tulis pesan Anda terlebih dahulu.',
@@ -711,7 +718,7 @@ class ConversationController extends Controller
         Gate::authorize('editMessage', [$conversation, $message]);
 
         $validated = $request->validate([
-            'message' => ['required', 'string', 'max:2000'],
+            'message' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
         ], [
             'message.required' => 'Isi pesan wajib diisi.',
             'message.max' => 'Pesan maksimal 2000 karakter.',
@@ -833,7 +840,7 @@ class ConversationController extends Controller
         $validated = $request->validate([
             'owner_confirmation_status' => ['required', Rule::in(array_keys(Conversation::OWNER_CONFIRMATION_STATUSES))],
             'owner_confirmation_channel' => ['nullable', 'string', Rule::in(Conversation::OWNER_CONFIRMATION_CHANNELS)],
-            'owner_confirmation_summary' => ['nullable', 'string', 'max:1000'],
+            'owner_confirmation_summary' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:1000'],
         ], [
             'owner_confirmation_status.required' => 'Silakan pilih status konfirmasi pemilik terlebih dahulu.',
             'owner_confirmation_status.in' => 'Status konfirmasi pemilik tidak valid.',
@@ -913,7 +920,7 @@ class ConversationController extends Controller
         Gate::authorize('manageInternalNotes', $conversation);
 
         $validated = $request->validate([
-            'note' => ['required', 'string', 'max:2000'],
+            'note' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
         ], [
             'note.required' => 'Catatan internal wajib diisi.',
             'note.max' => 'Catatan internal maksimal 2000 karakter.',

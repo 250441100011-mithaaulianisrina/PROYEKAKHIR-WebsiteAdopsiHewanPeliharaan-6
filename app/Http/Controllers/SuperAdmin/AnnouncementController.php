@@ -172,7 +172,7 @@ class AnnouncementController extends Controller
                 'unpublish',
                 'republish',
             ])],
-            'notes' => ['nullable', 'string', 'max:2000'],
+            'notes' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
         ], [
             'action_type.required' => 'Silakan pilih tindakan pengelolaan terlebih dahulu.',
             'action_type.in' => 'Tindakan yang dipilih tidak valid.',

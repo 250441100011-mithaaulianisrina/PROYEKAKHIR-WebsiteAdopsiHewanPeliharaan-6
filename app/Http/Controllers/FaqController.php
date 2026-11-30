@@ -73,9 +73,9 @@ class FaqController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'question' => ['required', 'string', 'max:500'],
-            'answer' => ['required', 'string'],
-            'category' => ['required', 'string', 'max:100'],
+            'question' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:500'],
+            'answer' => ['required', 'string', new \App\Rules\ContainsLetters()],
+            'category' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
             'sort_order' => ['nullable', 'integer'],
             'is_active' => ['nullable', 'boolean'],
         ], $this->faqValidationMessages());
@@ -105,9 +105,9 @@ class FaqController extends Controller
     public function update(Request $request, Faq $faq)
     {
         $validated = $request->validate([
-            'question' => ['required', 'string', 'max:500'],
-            'answer' => ['required', 'string'],
-            'category' => ['required', 'string', 'max:100'],
+            'question' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:500'],
+            'answer' => ['required', 'string', new \App\Rules\ContainsLetters()],
+            'category' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
             'sort_order' => ['nullable', 'integer'],
             'is_active' => ['nullable', 'boolean'],
         ], $this->faqValidationMessages());

@@ -19,6 +19,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -57,6 +58,197 @@ class ComprehensiveAuditTest extends TestCase
 
         $this->category = AnimalCategory::create(['name' => 'Mamalia', 'slug' => 'mamalia', 'is_active' => true]);
         $this->type = AnimalType::create(['animal_category_id' => $this->category->id, 'name' => 'Kucing', 'slug' => 'kucing', 'is_active' => true]);
+    }
+
+    public function test_member_cannot_view_another_members_favorites_for_any_user_id(): void
+    {
+        foreach ([
+            [$this->memberB, $this->memberA],
+            [$this->memberC, $this->memberB],
+        ] as [$viewer, $owner]) {
+            $this->actingAs($viewer)
+                ->get(route('member.favorites.show', $owner))
+                ->assertForbidden();
+        }
+
+        $this->actingAs($this->memberA)
+            ->get(route('member.favorites.show', $this->memberA))
+            ->assertOk();
+
+        $this->actingAs($this->memberB)
+            ->get('/member/favorit/999999999')
+            ->assertNotFound();
+    }
+
+    public function test_member_cannot_view_another_members_dashboard_for_any_user_id(): void
+    {
+        foreach ([
+            [$this->memberB, $this->memberA],
+            [$this->memberC, $this->memberB],
+        ] as [$viewer, $owner]) {
+            $this->actingAs($viewer)
+                ->get(route('member.dashboard.user', $owner))
+                ->assertForbidden();
+        }
+
+        $this->actingAs($this->memberA)
+            ->get(route('member.dashboard.user', $this->memberA))
+            ->assertOk();
+
+        $this->actingAs($this->memberB)
+            ->get('/member/dashboard/999999999')
+            ->assertNotFound();
+    }
+
+    public function test_staff_dashboards_return_forbidden_for_valid_member_ids(): void
+    {
+        $this->actingAs($this->superAdmin)
+            ->get(route('super-admin.dashboard.member', $this->memberA))
+            ->assertForbidden();
+
+        $this->actingAs($this->petugas)
+            ->get(route('petugas.dashboard.member', $this->memberA))
+            ->assertForbidden();
+
+        $this->actingAs($this->superAdmin)
+            ->get('/super-admin/dashboard/999999999')
+            ->assertNotFound();
+
+        $this->actingAs($this->petugas)
+            ->get('/petugas/dashboard/999999999')
+            ->assertNotFound();
+    }
+
+    public function test_member_cannot_view_another_members_adoption_history_for_any_user_id(): void
+    {
+        foreach ([
+            [$this->memberB, $this->memberA],
+            [$this->memberC, $this->memberB],
+        ] as [$viewer, $owner]) {
+            $this->actingAs($viewer)
+                ->get(route('member.adoptions.history.user', $owner))
+                ->assertForbidden();
+        }
+
+        $this->actingAs($this->memberA)
+            ->get(route('member.adoptions.history.user', $this->memberA))
+            ->assertOk();
+
+        $this->actingAs($this->memberB)
+            ->get('/member/riwayat-adopsi/999999999')
+            ->assertNotFound();
+    }
+
+    public function test_member_owned_menu_urls_use_member_ids_consistently(): void
+    {
+        $memberOwnedMenuUrls = [
+            route('member.dashboard.user', $this->memberA),
+            route('member.animals.user', $this->memberA),
+            route('member.applications.user', $this->memberA),
+            route('member.adoptions.history.user', $this->memberA),
+            route('member.favorites.show', $this->memberA),
+            route('handovers.user', $this->memberA),
+            route('conversations.user', $this->memberA),
+            route('notifications.user', $this->memberA),
+            route('profile.user', $this->memberA),
+        ];
+
+        foreach ($memberOwnedMenuUrls as $url) {
+            $this->actingAs($this->memberB)->get($url)->assertForbidden();
+            $this->actingAs($this->memberA)->get($url)->assertOk();
+        }
+
+        foreach ([
+            '/member/dashboard/999999999',
+            '/member/hewan/pemilik/999999999',
+            '/member/pengajuan-adopsi/999999999',
+            '/member/riwayat-adopsi/999999999',
+            '/member/favorit/999999999',
+            '/serah-terima/pengguna/999999999',
+            '/percakapan/pengguna/999999999',
+            '/notifikasi/999999999',
+            '/profile/999999999',
+        ] as $url) {
+            $this->actingAs($this->memberB)->get($url)->assertNotFound();
+        }
+    }
+
+    public function test_profile_text_fields_reject_numeric_only_values_but_allow_numbers_with_letters(): void
+    {
+        $profileData = [
+            'name' => '123456',
+            'email' => $this->memberA->email,
+            'phone' => '08111111111',
+            'address' => '123456',
+            'city' => '123',
+            'province' => '456',
+        ];
+
+        $this->actingAs($this->memberA)
+            ->from(route('profile.edit'))
+            ->patch(route('profile.update'), $profileData)
+            ->assertSessionHasErrors(['name', 'address', 'city', 'province']);
+
+        $profileData['name'] = 'Member A 2';
+        $profileData['address'] = 'Jl. A No. 2';
+        $profileData['city'] = 'Jakarta 2';
+        $profileData['province'] = 'DKI Jakarta 1';
+
+        $this->actingAs($this->memberA)
+            ->patch(route('profile.update'), $profileData)
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_text_validation_ignores_html_tags_when_checking_for_letters(): void
+    {
+        $rules = ['content' => [new \App\Rules\ContainsLetters()]];
+
+        $this->assertFalse(Validator::make(['content' => '<p>12345</p>'], $rules)->passes());
+        $this->assertTrue(Validator::make(['content' => '<p>Hewan 2026</p>'], $rules)->passes());
+    }
+
+    public function test_partner_coordination_can_be_saved_without_an_outcome(): void
+    {
+        $animal = Animal::create([
+            'user_id' => $this->memberA->id,
+            'animal_type_id' => $this->type->id,
+            'name' => 'Bubu',
+            'sex' => 'male',
+            'age_description' => '1 tahun',
+            'description' => 'Kucing sehat',
+            'health_condition' => 'Sehat',
+            'vaccination_status' => 'complete',
+            'sterilization_status' => 'sterilized',
+        ]);
+        $announcement = AdoptionAnnouncement::create([
+            'animal_id' => $animal->id,
+            'title' => 'Adopsi Bubu',
+            'slug' => 'adopsi-bubu-koordinasi',
+            'province' => 'DKI Jakarta',
+            'city' => 'Jakarta Selatan',
+        ]);
+        $partner = Partner::create([
+            'name' => 'Shelter Kita',
+            'slug' => 'shelter-kita-koordinasi',
+            'partnership_status' => 'active',
+        ]);
+
+        $this->actingAs($this->petugas)
+            ->post(route('petugas.coordinations.store'), [
+                'partner_id' => $partner->id,
+                'adoption_announcement_id' => $announcement->id,
+                'contact_method' => 'whatsapp',
+                'contact_date' => now()->toDateString(),
+                'purpose' => 'Koordinasi penampungan darurat',
+                'follow_up_status' => 'pending',
+            ])
+            ->assertRedirect(route('petugas.coordinations.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('partner_coordinations', [
+            'partner_id' => $partner->id,
+            'outcome' => 'pending_confirmation',
+        ]);
     }
 
     public function test_guest_public_pages_and_auth_redirects(): void
@@ -488,6 +680,44 @@ class ComprehensiveAuditTest extends TestCase
         // Super Admin cannot delete self
         $this->actingAs($this->superAdmin)->delete(route('super-admin.users.destroy', $this->superAdmin))
             ->assertSessionHas('error');
+    }
+
+    public function test_article_create_form_renders_link_toolbar_without_text_leak(): void
+    {
+        $this->actingAs($this->superAdmin)
+            ->get(route('super-admin.articles.index'))
+            ->assertOk()
+            ->assertSee("insertTag('create-article-content', '<a href=&quot;https://&quot;>', '</a>')", false)
+            ->assertDontSee("') class=\"px-2 py-0.5 rounded", false);
+    }
+
+    public function test_article_delete_button_keeps_confirmation_handler_intact(): void
+    {
+        $article = Article::create([
+            'author_id' => $this->superAdmin->id,
+            'title' => 'Artikel "Hewan" & Teman',
+            'slug' => 'artikel-hewan-teman-delete-test',
+            'category' => 'Edukasi',
+            'excerpt' => 'Ringkasan artikel.',
+            'content' => 'Isi artikel.',
+            'status' => 'published',
+            'is_published' => true,
+            'published_at' => now(),
+        ]);
+
+        $response = $this->actingAs($this->superAdmin)
+            ->get(route('super-admin.articles.index'));
+
+        $handlerMatched = preg_match(
+            '/<button\b(?=[^>]*title="Hapus Artikel")[^>]*(?:@click|x-on:click)="([^"]*)"[^>]*>/s',
+            $response->getContent(),
+            $matches
+        );
+
+        $this->assertSame(1, $handlerMatched);
+        $clickHandler = $matches[1];
+        $this->assertStringContainsString("targetForm: '#del-art-{$article->id}'", $clickHandler);
+        $this->assertStringContainsString('open-confirm-modal', $clickHandler);
     }
 
     public function test_all_detail_pages_and_pdf_exports(): void

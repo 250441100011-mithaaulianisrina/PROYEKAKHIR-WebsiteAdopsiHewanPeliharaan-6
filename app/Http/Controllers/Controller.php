@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
@@ -47,6 +48,13 @@ abstract class Controller
     protected function noChangesRedirect(?string $route = null, string $message = self::NO_CHANGES_MESSAGE): RedirectResponse
     {
         return ($route ? redirect()->route($route) : back())->with('info', $message);
+    }
+
+    protected function ensureOwnUser(Request $request, User $user): void
+    {
+        $currentUser = $request->user();
+
+        abort_unless($currentUser instanceof User && $user->is($currentUser), 403);
     }
 
     private function valuesDiffer(mixed $old, mixed $new, string $type): bool

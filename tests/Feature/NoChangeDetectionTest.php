@@ -279,6 +279,63 @@ class NoChangeDetectionTest extends TestCase
         $this->assertSame('Tips Merawat Kucing Persia', $article->fresh()->title);
     }
 
+    public function test_article_content_edit_does_not_change_schedule_unless_requested(): void
+    {
+        $publishedAt = now()->startOfMinute();
+        $scheduledAt = now()->addDay()->startOfMinute();
+        $article = Article::create([
+            'author_id' => $this->superAdmin->id,
+            'title' => 'Panduan Anjing',
+            'slug' => 'panduan-anjing-jadwal',
+            'category' => 'Perawatan',
+            'excerpt' => 'Ringkasan panduan.',
+            'content' => 'Isi panduan.',
+            'status' => 'published',
+            'is_published' => true,
+            'published_at' => $publishedAt,
+            'scheduled_at' => $scheduledAt,
+        ]);
+
+        $this->actingAs($this->superAdmin)
+            ->get(route('super-admin.articles.index'))
+            ->assertOk()
+            ->assertSee('Terjadwal')
+            ->assertDontSee(route('articles.show', $article->slug), false)
+            ->assertSee(':disabled="!editArt.updatePublicationSchedule"', false);
+
+        $this->actingAs($this->superAdmin)
+            ->patch(route('super-admin.articles.update', $article), [
+                'title' => 'Panduan Anjing Diperbarui',
+                'slug' => $article->slug,
+                'category' => $article->category,
+                'excerpt' => $article->excerpt,
+                'content' => $article->content,
+            ])
+            ->assertSessionHas('success');
+
+        $article->refresh();
+        $this->assertSame('Panduan Anjing Diperbarui', $article->title);
+        $this->assertEquals($publishedAt->format('Y-m-d H:i:s'), $article->published_at->format('Y-m-d H:i:s'));
+        $this->assertEquals($scheduledAt->format('Y-m-d H:i:s'), $article->scheduled_at->format('Y-m-d H:i:s'));
+
+        $newPublishedAt = now()->startOfMinute();
+        $this->actingAs($this->superAdmin)
+            ->patch(route('super-admin.articles.update', $article), [
+                'title' => $article->title,
+                'slug' => $article->slug,
+                'category' => $article->category,
+                'excerpt' => $article->excerpt,
+                'content' => $article->content,
+                'published_at' => $newPublishedAt->format('Y-m-d\TH:i'),
+                'scheduled_at' => '',
+            ])
+            ->assertSessionHas('success');
+
+        $article->refresh();
+        $this->assertNull($article->scheduled_at);
+        $this->assertEquals($newPublishedAt->format('Y-m-d H:i:s'), $article->published_at->format('Y-m-d H:i:s'));
+    }
+
     public function test_user_role_status_update_no_change_and_with_change(): void
     {
         $originalUpdatedAt = now()->subDay();

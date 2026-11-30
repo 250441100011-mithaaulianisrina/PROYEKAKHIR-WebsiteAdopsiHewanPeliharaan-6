@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\AdoptionApplication;
 use App\Models\AdoptionHandover;
+use App\Models\User;
 use App\Notifications\AdoptionHandoverNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\View\View;
 
 class AdoptionHandoverController extends Controller
 {
@@ -17,7 +19,7 @@ class AdoptionHandoverController extends Controller
      * Petugas/Super Admin: seluruh antrean.
      * Member: hanya serah terima yang melibatkan dirinya (pemilik atau adopter).
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $user    = auth()->user();
         $isStaff = $user->hasAnyRole(['Super Admin', 'Petugas']);
@@ -68,10 +70,17 @@ class AdoptionHandoverController extends Controller
         return view('handovers.index', compact('handovers', 'status', 'isStaff', 'counts', 'search'));
     }
 
+    public function indexForUser(Request $request, User $user): View
+    {
+        $this->ensureOwnUser($request, $user);
+
+        return $this->index($request);
+    }
+
     /**
      * Menampilkan Riwayat Adopsi Selesai (Read-Only) khusus untuk Member.
      */
-    public function memberHistory(Request $request)
+    public function memberHistory(Request $request): View
     {
         $user = auth()->user();
 
@@ -96,6 +105,16 @@ class AdoptionHandoverController extends Controller
             ->withQueryString();
 
         return view('member.adoptions.history', compact('completedHandovers', 'user'));
+    }
+
+    /**
+     * Menampilkan riwayat adopsi melalui URL dengan ID member setelah memeriksa kepemilikan.
+     */
+    public function memberHistoryForUser(Request $request, User $user): View
+    {
+        $this->ensureOwnUser($request, $user);
+
+        return $this->memberHistory($request);
     }
 
     /**
@@ -168,7 +187,7 @@ class AdoptionHandoverController extends Controller
         }
 
         $validated = $request->validate([
-            'notes' => ['nullable', 'string', 'max:2000'],
+            'notes' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
         ]);
 
         $bothConfirmed = false;
@@ -273,7 +292,7 @@ class AdoptionHandoverController extends Controller
         }
 
         $validated = $request->validate([
-            'notes' => ['nullable', 'string', 'max:2000'],
+            'notes' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
         ]);
 
         $bothConfirmed = false;
@@ -373,7 +392,7 @@ class AdoptionHandoverController extends Controller
         }
 
         $validated = $request->validate([
-            'staff_notes' => ['nullable', 'string', 'max:2000'],
+            'staff_notes' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:2000'],
         ]);
 
         $blockedByMissingConfirmation = false;

@@ -36,8 +36,8 @@ class AnimalCategoryController extends Controller
     public function storeCategory(Request $request)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100', 'unique:animal_categories,name'],
-            'description' => ['nullable', 'string', 'max:500'],
+            'name' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100', 'unique:animal_categories,name'],
+            'description' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:500'],
         ], [
             'name.required' => 'Nama kategori satwa wajib diisi.',
             'name.max' => 'Nama kategori satwa maksimal 100 karakter.',
@@ -69,8 +69,8 @@ class AnimalCategoryController extends Controller
     public function updateCategory(Request $request, AnimalCategory $category)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'description' => ['nullable', 'string', 'max:500'],
+            'name' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'description' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:500'],
             'is_active' => ['nullable', 'boolean'],
         ], [
             'name.required' => 'Nama kategori satwa wajib diisi.',
@@ -137,8 +137,8 @@ class AnimalCategoryController extends Controller
     {
         $validated = $request->validate([
             'animal_category_id' => ['required', 'exists:animal_categories,id'],
-            'name' => ['required', 'string', 'max:100'],
-            'description' => ['nullable', 'string', 'max:500'],
+            'name' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'description' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:500'],
         ], [
             'animal_category_id.required' => 'Silakan pilih kategori satwa terlebih dahulu.',
             'animal_category_id.exists' => 'Kategori satwa yang dipilih tidak valid.',
@@ -183,8 +183,8 @@ class AnimalCategoryController extends Controller
     {
         $validated = $request->validate([
             'animal_category_id' => ['required', 'exists:animal_categories,id'],
-            'name' => ['required', 'string', 'max:100'],
-            'description' => ['nullable', 'string', 'max:500'],
+            'name' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'description' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:500'],
             'is_active' => ['nullable', 'boolean'],
         ], [
             'animal_category_id.required' => 'Silakan pilih kategori satwa terlebih dahulu.',

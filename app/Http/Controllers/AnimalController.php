@@ -56,6 +56,13 @@ class AnimalController extends Controller
         return view('animals.index', compact('animals', 'statusFilter', 'urgencyFilter'));
     }
 
+    public function indexForUser(Request $request, User $user): View
+    {
+        $this->ensureOwnUser($request, $user);
+
+        return $this->index($request);
+    }
+
     /**
      * Menampilkan formulir Promosikan Hewan.
      */
@@ -96,16 +103,16 @@ class AnimalController extends Controller
                         ->where('animal_category_id', $request->input('animal_category_id'));
                 }),
             ],
-            'custom_animal_type' => ['nullable', 'string', 'max:100'],
-            'name' => ['required', 'string', 'max:100'],
-            'breed' => ['nullable', 'string', 'max:100'],
+            'custom_animal_type' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'name' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'breed' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
             'sex' => ['required', Rule::in(['male', 'female'])],
             'birth_date' => ['nullable', 'date', 'before_or_equal:today'],
-            'age_description' => ['required', 'string', 'max:100'],
-            'description' => ['required', 'string', 'max:5000'],
+            'age_description' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'description' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:5000'],
 
-            'health_condition' => ['required', 'string', 'max:3000'],
-            'special_needs' => ['nullable', 'string', 'max:3000'],
+            'health_condition' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:3000'],
+            'special_needs' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:3000'],
             'vaccination_status' => [
                 'required',
                 Rule::in(['complete', 'incomplete', 'unknown']),
@@ -126,14 +133,14 @@ class AnimalController extends Controller
             'photo_consent' => ['required', 'accepted'],
             'primary_photo_index' => ['nullable', 'integer', 'min:0', 'max:5'],
 
-            'title' => ['required', 'string', 'max:255'],
-            'story' => ['required', 'string', 'max:5000'],
-            'adoption_reason' => ['required', 'string', 'max:3000'],
-            'adoption_requirements' => ['required', 'string', 'max:3000'],
+            'title' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
+            'story' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:5000'],
+            'adoption_reason' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:3000'],
+            'adoption_requirements' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:3000'],
 
-            'province' => ['required', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:255'],
-            'district' => ['nullable', 'string', 'max:255'],
+            'province' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
+            'city' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
+            'district' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
 
             'expires_at' => ['required', 'date', 'after:today'],
         ], $this->animalValidationMessages());
@@ -316,15 +323,15 @@ class AnimalController extends Controller
                     $query->where('is_active', true);
                 }),
             ],
-            'name' => ['required', 'string', 'max:100'],
-            'breed' => ['nullable', 'string', 'max:100'],
+            'name' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'breed' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
             'sex' => ['required', Rule::in(['male', 'female'])],
             'birth_date' => ['nullable', 'date', 'before_or_equal:today'],
-            'age_description' => ['required', 'string', 'max:100'],
-            'description' => ['required', 'string', 'max:5000'],
+            'age_description' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'description' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:5000'],
 
-            'health_condition' => ['required', 'string', 'max:3000'],
-            'special_needs' => ['nullable', 'string', 'max:3000'],
+            'health_condition' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:3000'],
+            'special_needs' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:3000'],
             'vaccination_status' => [
                 'required',
                 Rule::in(['complete', 'incomplete', 'unknown']),
@@ -349,14 +356,14 @@ class AnimalController extends Controller
                 'accepted',
             ],
 
-            'title' => ['required', 'string', 'max:255'],
-            'story' => ['required', 'string', 'max:5000'],
-            'adoption_reason' => ['required', 'string', 'max:3000'],
-            'adoption_requirements' => ['required', 'string', 'max:3000'],
+            'title' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
+            'story' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:5000'],
+            'adoption_reason' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:3000'],
+            'adoption_requirements' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:3000'],
 
-            'province' => ['required', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:255'],
-            'district' => ['nullable', 'string', 'max:255'],
+            'province' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
+            'city' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
+            'district' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
 
             'expires_at' => ['required', 'date', 'after:today'],
         ], $this->animalValidationMessages());

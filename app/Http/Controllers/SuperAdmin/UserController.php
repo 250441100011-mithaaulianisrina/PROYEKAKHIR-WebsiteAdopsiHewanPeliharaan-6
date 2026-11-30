@@ -99,13 +99,13 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role' => ['required', 'exists:roles,name'],
             'phone' => ['nullable', 'string', 'max:25'],
-            'city' => ['nullable', 'string', 'max:100'],
-            'province' => ['nullable', 'string', 'max:100'],
+            'city' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
+            'province' => ['nullable', 'string', new \App\Rules\ContainsLetters(), 'max:100'],
             'is_active' => ['nullable', 'boolean'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [

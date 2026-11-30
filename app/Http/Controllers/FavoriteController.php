@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\AdoptionAnnouncement;
 use App\Models\AdoptionFavorite;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class FavoriteController extends Controller
 {
@@ -24,6 +26,16 @@ class FavoriteController extends Controller
             ->paginate(12);
 
         return view('member.favorites.index', compact('favorites'));
+    }
+
+    /**
+     * Menampilkan favorit sendiri melalui URL dengan ID member.
+     */
+    public function show(Request $request, User $user): View
+    {
+        $this->ensureOwnUser($request, $user);
+
+        return $this->index();
     }
 
     /**

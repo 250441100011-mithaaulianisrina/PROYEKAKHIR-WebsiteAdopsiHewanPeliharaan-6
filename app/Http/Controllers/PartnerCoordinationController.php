@@ -45,9 +45,9 @@ class PartnerCoordinationController extends Controller
             'adoption_announcement_id' => ['required', 'exists:adoption_announcements,id'],
             'contact_method' => ['required', 'in:whatsapp,telepon,email,kunjungan_langsung'],
             'contact_date' => ['required', 'date'],
-            'purpose' => ['required', 'string', 'max:255'],
-            'outcome' => ['nullable', 'string'],
-            'staff_notes' => ['nullable', 'string'],
+            'purpose' => ['required', 'string', new \App\Rules\ContainsLetters(), 'max:255'],
+            'outcome' => ['nullable', 'string', new \App\Rules\ContainsLetters()],
+            'staff_notes' => ['nullable', 'string', new \App\Rules\ContainsLetters()],
             'follow_up_status' => ['required', 'in:pending,in_progress,resolved,cancelled'],
         ], [
             'partner_id.required' => 'Silakan pilih mitra terlebih dahulu.',
@@ -71,7 +71,7 @@ class PartnerCoordinationController extends Controller
             'contact_date' => $validated['contact_date'],
             'contact_method' => $validated['contact_method'],
             'purpose' => $validated['purpose'],
-            'outcome' => $validated['outcome'] ?? null,
+            'outcome' => $validated['outcome'] ?? 'pending_confirmation',
             'staff_notes' => $validated['staff_notes'] ?? null,
             'follow_up_status' => $validated['follow_up_status'],
         ]);

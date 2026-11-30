@@ -98,6 +98,8 @@ Route::middleware(['auth', 'role:Super Admin'])
     ->group(function () {
 
         Route::get('/dashboard', [DashboardController::class, 'superAdmin'])->name('dashboard');
+        Route::get('/dashboard/{user}', [DashboardController::class, 'rejectStaffAccessToMemberDashboard'])
+            ->name('dashboard.member');
 
         // Katalog Pengumuman Adopsi
         Route::get('/pengumuman', [SuperAdminAnnouncementController::class, 'index'])->name('announcements.index');
@@ -171,6 +173,8 @@ Route::middleware(['auth', 'role:Petugas', 'permission:dashboard.view'])
     ->group(function () {
 
         Route::get('/dashboard', [DashboardController::class, 'petugas'])->name('dashboard');
+        Route::get('/dashboard/{user}', [DashboardController::class, 'rejectStaffAccessToMemberDashboard'])
+            ->name('dashboard.member');
 
         // Katalog Pengumuman Adopsi (Operasional Penuh Petugas)
         Route::middleware('permission:adoption-announcements.view')->group(function () {
@@ -320,6 +324,7 @@ Route::middleware(['auth', 'permission:handover-confirmations.view-own|handover-
     ->group(function () {
 
         Route::get('/', [AdoptionHandoverController::class, 'index'])->name('index');
+        Route::get('/pengguna/{user}', [AdoptionHandoverController::class, 'indexForUser'])->name('user');
         Route::get('/{handover}', [AdoptionHandoverController::class, 'show'])->name('show');
         Route::post('/{handover}/konfirmasi-pemilik', [AdoptionHandoverController::class, 'confirmOwner'])
             ->middleware('permission:handover-confirmations.confirm-own|handover-confirmations.manage')
@@ -354,6 +359,7 @@ Route::middleware(['auth', 'permission:conversations.view-own'])
     ->group(function () {
 
         Route::get('/', [ConversationController::class, 'index'])->name('index');
+        Route::get('/pengguna/{user}', [ConversationController::class, 'indexForUser'])->name('user');
         Route::get('/unread-count', [ConversationController::class, 'unreadCount'])->name('unread-count');
         Route::post('/kirim-pertama', [ConversationController::class, 'sendFirstMessage'])->name('send-first');
         Route::post('/mulai/{application}', [ConversationController::class, 'start'])
@@ -396,8 +402,14 @@ Route::middleware(['auth', 'role:Member'])
         Route::get('/dashboard', [DashboardController::class, 'member'])
             ->middleware('permission:dashboard.view')
             ->name('dashboard');
+        Route::get('/dashboard/{user}', [DashboardController::class, 'memberForUser'])
+            ->middleware('permission:dashboard.view')
+            ->name('dashboard.user');
 
         // Pengelolaan Data Hewan
+        Route::get('/hewan/pemilik/{user}', [AnimalController::class, 'indexForUser'])
+            ->middleware('permission:animals.view-own')
+            ->name('animals.user');
         Route::resource('hewan', AnimalController::class)
             ->middleware('permission:animals.view-own|animals.create|animals.update-own|animals.delete-own')
             ->names('animals')
@@ -408,6 +420,10 @@ Route::middleware(['auth', 'role:Member'])
             AdoptionApplicationController::class,
             'index'
         ])->middleware('permission:applications.view-own')->name('applications.index');
+        Route::get('/pengajuan-adopsi/{user}', [
+            AdoptionApplicationController::class,
+            'indexForUser'
+        ])->middleware('permission:applications.view-own')->name('applications.user');
 
         Route::get('/pengajuan-adopsi/{slug}/buat', [
             AdoptionApplicationController::class,
@@ -444,11 +460,18 @@ Route::middleware(['auth', 'role:Member'])
             AdoptionHandoverController::class,
             'memberHistory'
         ])->middleware('permission:applications.view-own')->name('adoptions.history');
+        Route::get('/riwayat-adopsi/{user}', [
+            AdoptionHandoverController::class,
+            'memberHistoryForUser'
+        ])->middleware('permission:applications.view-own')->name('adoptions.history.user');
 
         // Favorit Hewan
         Route::get('/favorit', [FavoriteController::class, 'index'])
             ->middleware('permission:favorites.manage-own')
             ->name('favorites.index');
+        Route::get('/favorit/{user}', [FavoriteController::class, 'show'])
+            ->middleware('permission:favorites.manage-own')
+            ->name('favorites.show');
         Route::post('/favorit/{announcement}/toggle', [FavoriteController::class, 'toggle'])
             ->middleware('permission:favorites.manage-own')
             ->name('favorites.toggle');
@@ -467,6 +490,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->middleware('permission:profile.view-own')
         ->name('profile.edit');
+
+    Route::get('/profile/{user}', [ProfileController::class, 'editForUser'])
+        ->middleware('permission:profile.view-own')
+        ->name('profile.user');
 
     Route::patch('/profile', [ProfileController::class, 'update'])
         ->middleware('permission:profile.update-own')
@@ -497,6 +524,11 @@ Route::middleware(['auth', 'permission:notifications.view-own'])
             NotificationController::class,
             'unreadCount'
         ])->name('unread-count');
+
+        Route::get('/{user}', [
+            NotificationController::class,
+            'indexForUser'
+        ])->name('user');
 
         Route::patch('/{id}/baca', [
             NotificationController::class,
