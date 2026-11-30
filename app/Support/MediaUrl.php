@@ -63,6 +63,14 @@ class MediaUrl
             }
         }
 
+        // Utamakan file pada bucket publik Supabase.
+        $mediaDisk = Storage::disk('supabase_media');
+
+        if ($mediaDisk->exists($path)) {
+            return $mediaDisk->url($path);
+        }
+
+        // Fallback untuk file lama yang masih tersimpan lokal.
         if (Storage::disk('public')->exists($path)) {
             return asset('storage/' . $path);
         }

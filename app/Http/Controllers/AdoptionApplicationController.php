@@ -388,14 +388,19 @@ class AdoptionApplicationController extends Controller
             ->with('success', 'Perbaikan pengajuan berhasil dikirim ulang dan masuk kembali ke pemeriksaan Petugas.');
     }
 
+
     /**
-     * Mengunduh/melihat dokumen pengajuan milik Member sendiri secara aman.
+     * Mengunduh/melihat dokumen pengajuan secara aman.
      */
     public function downloadDocument(ApplicationDocument $document)
     {
         $application = $document->application;
+
         abort_unless(
-            $application && ($application->applicant_id === auth()->id() || auth()->user()->hasAnyRole(['Super Admin', 'Petugas'])),
+            $application && (
+                $application->applicant_id === auth()->id()
+                || auth()->user()->hasAnyRole(['Super Admin', 'Petugas'])
+            ),
             403,
             'Anda tidak memiliki hak akses untuk melihat dokumen ini.'
         );
@@ -428,6 +433,7 @@ class AdoptionApplicationController extends Controller
 
         return $documentDisk->response($document->file_path, $document->original_name ?? basename($document->file_path));
     }
+
 
     /**
      * Membatalkan permohonan adopsi milik sendiri (PDF hal. 59 & 65).

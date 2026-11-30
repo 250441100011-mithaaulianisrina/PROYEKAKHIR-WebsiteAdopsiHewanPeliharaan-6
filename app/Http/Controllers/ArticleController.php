@@ -6,7 +6,6 @@ use App\Models\ActivityLog;
 use App\Models\Article;
 use App\Support\MediaUrl;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
