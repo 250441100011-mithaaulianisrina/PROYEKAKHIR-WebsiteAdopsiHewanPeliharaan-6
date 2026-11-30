@@ -20,16 +20,8 @@
 @endphp
 
 <div class="relative inline-block" data-af-dropdown>
-    <div>
-        <button
-            type="button"
-            data-af-dropdown-trigger
-            aria-expanded="false"
-            aria-controls="{{ $dropdownId }}"
-            class="focus:outline-none"
-        >
-            {{ $trigger }}
-        </button>
+    <div data-af-dropdown-trigger>
+        {{ $trigger }}
     </div>
 
     <div
@@ -53,7 +45,8 @@
 
                 document.addEventListener('click', (event) => {
                     const trigger = event.target.closest('[data-af-dropdown-trigger]');
-                    const currentDropdown = trigger?.closest('[data-af-dropdown]');
+                    const menuItem = event.target.closest('[data-af-dropdown-menu]');
+                    const current = trigger?.closest('[data-af-dropdown]');
 
                     document.querySelectorAll('[data-af-dropdown]').forEach((dropdown) => {
                         const menu = dropdown.querySelector('[data-af-dropdown-menu]');
@@ -61,22 +54,19 @@
 
                         if (!menu || !button) return;
 
-                        if (dropdown === currentDropdown) {
-                            const isOpen = menu.style.display !== 'none';
-                            menu.style.display = isOpen ? 'none' : 'block';
-                            button.setAttribute('aria-expanded', String(!isOpen));
-                        } else {
+                        if (dropdown === current) {
+                            const opening = menu.style.display === 'none';
+                            menu.style.display = opening ? 'block' : 'none';
+                            button.setAttribute('aria-expanded', String(opening));
+                        } else if (!menuItem) {
                             menu.style.display = 'none';
                             button.setAttribute('aria-expanded', 'false');
                         }
                     });
 
-                    if (!trigger && !event.target.closest('[data-af-dropdown-menu]')) {
-                        document.querySelectorAll('[data-af-dropdown]').forEach((dropdown) => {
-                            const menu = dropdown.querySelector('[data-af-dropdown-menu]');
-                            const button = dropdown.querySelector('[data-af-dropdown-trigger]');
-                            if (menu) menu.style.display = 'none';
-                            if (button) button.setAttribute('aria-expanded', 'false');
+                    if (!trigger && !menuItem) {
+                        document.querySelectorAll('[data-af-dropdown-menu]').forEach(menu => {
+                            menu.style.display = 'none';
                         });
                     }
                 });
@@ -84,14 +74,12 @@
                 document.addEventListener('keydown', (event) => {
                     if (event.key !== 'Escape') return;
 
-                    document.querySelectorAll('[data-af-dropdown]').forEach((dropdown) => {
+                    document.querySelectorAll('[data-af-dropdown]').forEach(dropdown => {
                         const menu = dropdown.querySelector('[data-af-dropdown-menu]');
-                        const button = dropdown.querySelector('[data-af-dropdown-trigger]');
+                        const trigger = dropdown.querySelector('[data-af-dropdown-trigger]');
+
                         if (menu) menu.style.display = 'none';
-                        if (button) {
-                            button.setAttribute('aria-expanded', 'false');
-                            button.focus();
-                        }
+                        if (trigger) trigger.setAttribute('aria-expanded', 'false');
                     });
                 });
             })();
