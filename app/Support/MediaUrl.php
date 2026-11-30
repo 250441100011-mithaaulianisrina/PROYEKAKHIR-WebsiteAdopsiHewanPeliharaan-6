@@ -64,6 +64,7 @@ class MediaUrl
         }
 
         // Utamakan file pada bucket publik Supabase.
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $mediaDisk */
         $mediaDisk = Storage::disk('supabase_media');
 
         if ($mediaDisk->exists($path)) {
