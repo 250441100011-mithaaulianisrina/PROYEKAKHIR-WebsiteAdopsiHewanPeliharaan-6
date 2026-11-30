@@ -7,7 +7,30 @@ use Illuminate\Support\Str;
 
 class MediaUrl
 {
-    public static function forStoragePath(?string $path, string $fallback): string
+    public static function mediaDisk(): string
+    {
+        return config('filesystems.media_disk', 'public');
+    }
+
+    public static function documentDisk(): string
+    {
+        return config('filesystems.document_disk', 'public');
+    }
+
+    public static function deleteIfExists(?string $path, ?string $disk = null): void
+    {
+        if (!$path) {
+            return;
+        }
+
+        $disk = $disk ?: self::mediaDisk();
+
+        if (Storage::disk($disk)->exists($path)) {
+            Storage::disk($disk)->delete($path);
+        }
+    }
+
+    public static function forStoragePath(?string $path, string $fallback, ?string $disk = null): string
     {
         if (!$path) {
             return asset($fallback);
@@ -18,6 +41,20 @@ class MediaUrl
         }
 
         $path = ltrim($path, '/');
+        $disk = $disk ?: config('filesystems.media_disk', 'public');
+
+        if ($disk !== 'public') {
+            $publicBaseUrl = config("filesystems.disks.{$disk}.url");
+            if (is_string($publicBaseUrl) && $publicBaseUrl !== '') {
+                return rtrim($publicBaseUrl, '/') . '/' . $path;
+            }
+
+            try {
+                return Storage::disk($disk)->url($path);
+            } catch (\Throwable) {
+                // Fallback ke disk public lokal jika disk remote belum terkonfigurasi.
+            }
+        }
 
         if (Storage::disk('public')->exists($path)) {
             return asset('storage/' . $path);
@@ -43,6 +80,10 @@ class MediaUrl
 
     public static function document(?string $path): string
     {
-        return self::forStoragePath($path, 'images/adoption-guide.jpg');
+        return self::forStoragePath(
+            $path,
+            'images/adoption-guide.jpg',
+            config('filesystems.document_disk', 'public')
+        );
     }
 }
