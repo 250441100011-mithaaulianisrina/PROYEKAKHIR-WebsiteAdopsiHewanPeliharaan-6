@@ -14,7 +14,7 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @auth
-            @if (Auth::user()->hasRole('Super Admin'))
+            @if (Auth::user()->hasAnyRole(['Super Admin', 'Petugas']))
                 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
             @endif
         @endauth
