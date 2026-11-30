@@ -15,10 +15,69 @@ use App\Models\PartnerCoordination;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /**
+     * Bangun daftar bulan dan key Y-m dalam zona waktu Asia/Jakarta.
+     */
+    private function buildMonthBuckets(int $monthsCount): array
+    {
+        $nowWib = Carbon::now('Asia/Jakarta');
+        $rangeStart = $nowWib->copy()->subMonths($monthsCount - 1)->startOfMonth();
+        $rangeEnd = $nowWib->copy()->endOfMonth();
+
+        $labels = [];
+        $keys = [];
+        for ($i = $monthsCount - 1; $i >= 0; $i--) {
+            $date = $nowWib->copy()->subMonths($i);
+            $labels[] = $date->translatedFormat('M Y');
+            $keys[] = $date->format('Y-m');
+        }
+
+        return [$rangeStart, $rangeEnd, $labels, $keys];
+    }
+
+    /**
+     * Kelompokkan koleksi timestamp ke bucket bulanan (Y-m, Asia/Jakarta).
+     */
+    private function mapTimestampsToMonths(iterable $timestamps, array $monthKeys): array
+    {
+        $counts = array_fill_keys($monthKeys, 0);
+
+        foreach ($timestamps as $ts) {
+            if (!$ts) {
+                continue;
+            }
+            $key = Carbon::parse($ts)->timezone('Asia/Jakarta')->format('Y-m');
+            if (array_key_exists($key, $counts)) {
+                $counts[$key]++;
+            }
+        }
+
+        return array_values($counts);
+    }
+
+    /**
+     * Hitung jumlah hewan aktif per kategori dalam satu query agregasi (kompatibel MySQL, PostgreSQL, SQLite).
+     */
+    private function categoryAnimalCounts(): Collection
+    {
+        return AnimalCategory::query()
+            ->leftJoin('animal_types', 'animal_categories.id', '=', 'animal_types.animal_category_id')
+            ->leftJoin('animals', function ($join) {
+                $join->on('animal_types.id', '=', 'animals.animal_type_id')
+                    ->whereNull('animals.deleted_at');
+            })
+            ->selectRaw('animal_categories.id, animal_categories.name, COUNT(DISTINCT animals.id) as animals_count')
+            ->groupBy('animal_categories.id', 'animal_categories.name')
+            ->orderBy('animal_categories.name')
+            ->get();
+    }
+
     /**
      * Dashboard Super Admin: Kendali Penuh & Statistik Global
      */
@@ -31,75 +90,103 @@ class DashboardController extends Controller
             default => 6,
         };
 
+        $roleCounts = DB::table('model_has_roles')
+            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->where('model_has_roles.model_type', User::class)
+            ->selectRaw('roles.name as role_name, COUNT(*) as total')
+            ->groupBy('roles.name')
+            ->pluck('total', 'role_name');
+
+        $announcementAgg = AdoptionAnnouncement::selectRaw("
+            COUNT(*) as total,
+            SUM(CASE WHEN review_status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+            SUM(CASE WHEN review_status = 'approved' THEN 1 ELSE 0 END) as approved_count,
+            SUM(CASE WHEN review_status = 'revision_requested' THEN 1 ELSE 0 END) as revision_count,
+            SUM(CASE WHEN review_status = 'rejected' THEN 1 ELSE 0 END) as rejected_count,
+            SUM(CASE WHEN publication_status = 'published' THEN 1 ELSE 0 END) as published_count,
+            SUM(CASE WHEN publication_status = 'published' AND urgency_level IN ('urgent', 'very_urgent') THEN 1 ELSE 0 END) as very_urgent_published,
+            SUM(CASE WHEN urgency_level = 'normal' THEN 1 ELSE 0 END) as urgency_normal,
+            SUM(CASE WHEN urgency_level = 'urgent' THEN 1 ELSE 0 END) as urgency_urgent,
+            SUM(CASE WHEN urgency_level = 'very_urgent' THEN 1 ELSE 0 END) as urgency_very_urgent
+        ")->first();
+
+        $applicationAgg = AdoptionApplication::selectRaw("
+            COUNT(*) as total,
+            SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+            SUM(CASE WHEN status IN ('pending', 'in_review') THEN 1 ELSE 0 END) as processing_count,
+            SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved_count
+        ")->first();
+
+        $handoverAgg = AdoptionHandover::selectRaw("
+            SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_count,
+            SUM(CASE WHEN status IN ('waiting_confirmation', 'partially_confirmed') THEN 1 ELSE 0 END) as pending_count
+        ")->first();
+
+        $partnerAgg = Partner::selectRaw("
+            COUNT(*) as total,
+            SUM(CASE WHEN partnership_status = 'active' THEN 1 ELSE 0 END) as active_count
+        ")->first();
+
+        $faqAgg = Faq::selectRaw('
+            COUNT(*) as total,
+            SUM(CASE WHEN is_active THEN 1 ELSE 0 END) as active_count
+        ')->first();
+
         $stats = [
             'total_users' => User::count(),
-            'total_super_admins' => User::role('Super Admin')->count(),
-            'total_petugas' => User::role('Petugas')->count(),
-            'total_members' => User::role('Member')->count(),
+            'total_super_admins' => (int) ($roleCounts['Super Admin'] ?? 0),
+            'total_petugas' => (int) ($roleCounts['Petugas'] ?? 0),
+            'total_members' => (int) ($roleCounts['Member'] ?? 0),
             'total_animals' => Animal::count(),
-            'total_announcements' => AdoptionAnnouncement::count(),
-            'pending_announcements' => AdoptionAnnouncement::where('review_status', 'pending')->count(),
-            'approved_announcements' => AdoptionAnnouncement::where('review_status', 'approved')->count(),
-            'revision_announcements' => AdoptionAnnouncement::where('review_status', 'revision_requested')->count(),
-            'rejected_announcements' => AdoptionAnnouncement::where('review_status', 'rejected')->count(),
-            'published_announcements' => AdoptionAnnouncement::where('publication_status', 'published')->count(),
-            'total_applications' => AdoptionApplication::count(),
-            'processing_applications' => AdoptionApplication::whereIn('status', ['pending', 'in_review'])->count(),
-            'approved_applications' => AdoptionApplication::where('status', 'approved')->count(),
-            'completed_adoptions' => AdoptionHandover::where('status', 'completed')->count(),
-            'total_partners' => Partner::count(),
-            'active_partners' => Partner::where('partnership_status', 'active')->count(),
+            'total_announcements' => (int) ($announcementAgg->total ?? 0),
+            'pending_announcements' => (int) ($announcementAgg->pending_count ?? 0),
+            'approved_announcements' => (int) ($announcementAgg->approved_count ?? 0),
+            'revision_announcements' => (int) ($announcementAgg->revision_count ?? 0),
+            'rejected_announcements' => (int) ($announcementAgg->rejected_count ?? 0),
+            'published_announcements' => (int) ($announcementAgg->published_count ?? 0),
+            'total_applications' => (int) ($applicationAgg->total ?? 0),
+            'processing_applications' => (int) ($applicationAgg->processing_count ?? 0),
+            'approved_applications' => (int) ($applicationAgg->approved_count ?? 0),
+            'completed_adoptions' => (int) ($handoverAgg->completed_count ?? 0),
+            'total_partners' => (int) ($partnerAgg->total ?? 0),
+            'active_partners' => (int) ($partnerAgg->active_count ?? 0),
             'total_articles' => Article::count(),
             'published_articles' => Article::published()->count(),
-            'total_faqs' => Faq::count(),
-            'active_faqs' => Faq::where('is_active', true)->count(),
+            'total_faqs' => (int) ($faqAgg->total ?? 0),
+            'active_faqs' => (int) ($faqAgg->active_count ?? 0),
         ];
 
         $alerts = [
             'pending_announcements' => $stats['pending_announcements'],
-            'unprocessed_applications' => AdoptionApplication::where('status', 'pending')->count(),
-            'very_urgent_animals' => AdoptionAnnouncement::whereIn('urgency_level', ['urgent', 'very_urgent'])
-                ->where('publication_status', 'published')->count(),
+            'unprocessed_applications' => (int) ($applicationAgg->pending_count ?? 0),
+            'very_urgent_animals' => (int) ($announcementAgg->very_urgent_published ?? 0),
             'approaching_deadline' => AdoptionAnnouncement::approachingDeadline()->count(),
-            'pending_handovers' => AdoptionHandover::whereIn('status', ['waiting_confirmation', 'partially_confirmed'])->count(),
+            'pending_handovers' => (int) ($handoverAgg->pending_count ?? 0),
             'pending_coordinations' => PartnerCoordination::whereIn('follow_up_status', ['pending', 'in_progress'])->count(),
         ];
 
-        // Data Grafik Bulanan (Dinamis sesuai periode)
-        $chartLabels = [];
-        $monthlyAnnouncements = [];
-        $monthlyApplications = [];
-        $monthlyAdoptions = [];
-        $monthlyMemberGrowth = [];
+        [$rangeStart, $rangeEnd, $chartLabels, $monthKeys] = $this->buildMonthBuckets($monthsCount);
 
-        for ($i = $monthsCount - 1; $i >= 0; $i--) {
-            $date = Carbon::now('Asia/Jakarta')->subMonths($i);
-            $start = $date->copy()->startOfMonth();
-            $end = $date->copy()->endOfMonth();
-
-            $chartLabels[] = $date->translatedFormat('M Y');
-            $monthlyAnnouncements[] = AdoptionAnnouncement::whereBetween('created_at', [$start, $end])->count();
-            $monthlyApplications[] = AdoptionApplication::whereBetween('created_at', [$start, $end])->count();
-            $monthlyAdoptions[] = AdoptionHandover::where('status', 'completed')
-                ->whereBetween('completed_at', [$start, $end])->count();
-            $monthlyMemberGrowth[] = User::role('Member')->whereBetween('created_at', [$start, $end])->count();
-        }
+        $monthlyAnnouncements = $this->mapTimestampsToMonths(
+            AdoptionAnnouncement::toBase()->whereBetween('created_at', [$rangeStart, $rangeEnd])->pluck('created_at'),
+            $monthKeys
+        );
+        $monthlyApplications = $this->mapTimestampsToMonths(
+            AdoptionApplication::toBase()->whereBetween('created_at', [$rangeStart, $rangeEnd])->pluck('created_at'),
+            $monthKeys
+        );
+        $monthlyAdoptions = $this->mapTimestampsToMonths(
+            AdoptionHandover::toBase()->where('status', 'completed')->whereBetween('completed_at', [$rangeStart, $rangeEnd])->pluck('completed_at'),
+            $monthKeys
+        );
+        $monthlyMemberGrowth = $this->mapTimestampsToMonths(
+            User::role('Member')->whereBetween('created_at', [$rangeStart, $rangeEnd])->pluck('created_at'),
+            $monthKeys
+        );
 
         $categories = AnimalCategory::withCount('animalTypes')->get();
+        $categoryChartData = $this->categoryAnimalCounts();
 
-        // Distribusi Kategori Hewan (jumlah hewan per kategori)
-        $categoryChartData = AnimalCategory::withCount(['animalTypes as animals_count' => function ($q) {
-            $q->join('animals', 'animal_types.id', '=', 'animals.animal_type_id');
-        }])->get();
-
-        // Distribusi Urgensi
-        $urgencyStats = [
-            'normal' => AdoptionAnnouncement::where('urgency_level', 'normal')->count(),
-            'urgent' => AdoptionAnnouncement::where('urgency_level', 'urgent')->count(),
-            'very_urgent' => AdoptionAnnouncement::where('urgency_level', 'very_urgent')->count(),
-        ];
-
-        // Top Artikel berdasarkan tayangan
         $topArticles = Article::orderByDesc('views_count')->take(5)->get(['id', 'title', 'views_count', 'category']);
 
         $chartData = [
@@ -115,13 +202,11 @@ class DashboardController extends Controller
                 $stats['rejected_announcements'],
             ],
             'categoryLabels' => $categoryChartData->pluck('name')->values(),
-            'categoryCounts' => $categoryChartData->map(function ($cat) {
-                return Animal::whereHas('animalType', fn ($q) => $q->where('animal_category_id', $cat->id))->count();
-            })->values(),
+            'categoryCounts' => $categoryChartData->pluck('animals_count')->map(fn ($c) => (int) $c)->values(),
             'urgency' => [
-                $urgencyStats['normal'],
-                $urgencyStats['urgent'],
-                $urgencyStats['very_urgent'],
+                (int) ($announcementAgg->urgency_normal ?? 0),
+                (int) ($announcementAgg->urgency_urgent ?? 0),
+                (int) ($announcementAgg->urgency_very_urgent ?? 0),
             ],
             'articleLabels' => $topArticles->pluck('title')->map(fn ($t) => \Illuminate\Support\Str::limit($t, 30))->values(),
             'articleFullLabels' => $topArticles->pluck('title')->values(),
@@ -164,17 +249,41 @@ class DashboardController extends Controller
             default => 6,
         };
 
+        $announcementAgg = AdoptionAnnouncement::selectRaw("
+            COUNT(*) as total,
+            SUM(CASE WHEN review_status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+            SUM(CASE WHEN review_status = 'approved' THEN 1 ELSE 0 END) as approved_count,
+            SUM(CASE WHEN review_status = 'revision_requested' THEN 1 ELSE 0 END) as revision_count,
+            SUM(CASE WHEN review_status = 'rejected' THEN 1 ELSE 0 END) as rejected_count,
+            SUM(CASE WHEN publication_status = 'published' THEN 1 ELSE 0 END) as published_count,
+            SUM(CASE WHEN publication_status = 'published' AND urgency_level IN ('urgent', 'very_urgent') THEN 1 ELSE 0 END) as very_urgent_published,
+            SUM(CASE WHEN urgency_level = 'normal' THEN 1 ELSE 0 END) as urgency_normal,
+            SUM(CASE WHEN urgency_level = 'urgent' THEN 1 ELSE 0 END) as urgency_urgent,
+            SUM(CASE WHEN urgency_level = 'very_urgent' THEN 1 ELSE 0 END) as urgency_very_urgent
+        ")->first();
+
+        $applicationAgg = AdoptionApplication::selectRaw("
+            SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+            SUM(CASE WHEN status = 'in_review' THEN 1 ELSE 0 END) as in_review_count,
+            SUM(CASE WHEN status IN ('pending', 'in_review') THEN 1 ELSE 0 END) as processing_count
+        ")->first();
+
+        $handoverAgg = AdoptionHandover::selectRaw("
+            SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_count,
+            SUM(CASE WHEN status IN ('waiting_confirmation', 'partially_confirmed') THEN 1 ELSE 0 END) as pending_count
+        ")->first();
+
         $stats = [
-            'total_announcements' => AdoptionAnnouncement::count(),
-            'pending_announcements' => AdoptionAnnouncement::where('review_status', 'pending')->count(),
-            'approved_announcements' => AdoptionAnnouncement::where('review_status', 'approved')->count(),
-            'revision_announcements' => AdoptionAnnouncement::where('review_status', 'revision_requested')->count(),
-            'rejected_announcements' => AdoptionAnnouncement::where('review_status', 'rejected')->count(),
-            'published_announcements' => AdoptionAnnouncement::where('publication_status', 'published')->count(),
-            'pending_applications' => AdoptionApplication::where('status', 'pending')->count(),
-            'in_review_applications' => AdoptionApplication::where('status', 'in_review')->count(),
-            'processing_applications' => AdoptionApplication::whereIn('status', ['pending', 'in_review'])->count(),
-            'completed_adoptions' => AdoptionHandover::where('status', 'completed')->count(),
+            'total_announcements' => (int) ($announcementAgg->total ?? 0),
+            'pending_announcements' => (int) ($announcementAgg->pending_count ?? 0),
+            'approved_announcements' => (int) ($announcementAgg->approved_count ?? 0),
+            'revision_announcements' => (int) ($announcementAgg->revision_count ?? 0),
+            'rejected_announcements' => (int) ($announcementAgg->rejected_count ?? 0),
+            'published_announcements' => (int) ($announcementAgg->published_count ?? 0),
+            'pending_applications' => (int) ($applicationAgg->pending_count ?? 0),
+            'in_review_applications' => (int) ($applicationAgg->in_review_count ?? 0),
+            'processing_applications' => (int) ($applicationAgg->processing_count ?? 0),
+            'completed_adoptions' => (int) ($handoverAgg->completed_count ?? 0),
             'active_partners' => Partner::where('partnership_status', 'active')->count(),
             'recent_coordinations' => PartnerCoordination::whereDate('created_at', '>=', now()->subDays(7))->count(),
         ];
@@ -182,30 +291,27 @@ class DashboardController extends Controller
         $alerts = [
             'pending_announcements' => $stats['pending_announcements'],
             'unprocessed_applications' => $stats['pending_applications'],
-            'very_urgent_animals' => AdoptionAnnouncement::whereIn('urgency_level', ['urgent', 'very_urgent'])
-                ->where('publication_status', 'published')->count(),
+            'very_urgent_animals' => (int) ($announcementAgg->very_urgent_published ?? 0),
             'approaching_deadline' => AdoptionAnnouncement::approachingDeadline()->count(),
-            'pending_handovers' => AdoptionHandover::whereIn('status', ['waiting_confirmation', 'partially_confirmed'])->count(),
+            'pending_handovers' => (int) ($handoverAgg->pending_count ?? 0),
         ];
 
-        $chartLabels = [];
-        $monthlyAnnouncements = [];
-        $monthlyApplications = [];
-        $monthlyAdoptions = [];
+        [$rangeStart, $rangeEnd, $chartLabels, $monthKeys] = $this->buildMonthBuckets($monthsCount);
 
-        for ($i = $monthsCount - 1; $i >= 0; $i--) {
-            $date = Carbon::now('Asia/Jakarta')->subMonths($i);
-            $start = $date->copy()->startOfMonth();
-            $end = $date->copy()->endOfMonth();
+        $monthlyAnnouncements = $this->mapTimestampsToMonths(
+            AdoptionAnnouncement::toBase()->whereBetween('created_at', [$rangeStart, $rangeEnd])->pluck('created_at'),
+            $monthKeys
+        );
+        $monthlyApplications = $this->mapTimestampsToMonths(
+            AdoptionApplication::toBase()->whereBetween('created_at', [$rangeStart, $rangeEnd])->pluck('created_at'),
+            $monthKeys
+        );
+        $monthlyAdoptions = $this->mapTimestampsToMonths(
+            AdoptionHandover::toBase()->where('status', 'completed')->whereBetween('completed_at', [$rangeStart, $rangeEnd])->pluck('completed_at'),
+            $monthKeys
+        );
 
-            $chartLabels[] = $date->translatedFormat('M Y');
-            $monthlyAnnouncements[] = AdoptionAnnouncement::whereBetween('created_at', [$start, $end])->count();
-            $monthlyApplications[] = AdoptionApplication::whereBetween('created_at', [$start, $end])->count();
-            $monthlyAdoptions[] = AdoptionHandover::where('status', 'completed')
-                ->whereBetween('completed_at', [$start, $end])->count();
-        }
-
-        $categoryChartData = AnimalCategory::orderBy('name')->get();
+        $categoryChartData = $this->categoryAnimalCounts();
 
         $chartData = [
             'labels' => $chartLabels,
@@ -219,13 +325,11 @@ class DashboardController extends Controller
                 $stats['rejected_announcements'],
             ],
             'categoryLabels' => $categoryChartData->pluck('name')->values(),
-            'categoryCounts' => $categoryChartData->map(function ($cat) {
-                return Animal::whereHas('animalType', fn ($q) => $q->where('animal_category_id', $cat->id))->count();
-            })->values(),
+            'categoryCounts' => $categoryChartData->pluck('animals_count')->map(fn ($c) => (int) $c)->values(),
             'urgency' => [
-                AdoptionAnnouncement::where('urgency_level', 'normal')->count(),
-                AdoptionAnnouncement::where('urgency_level', 'urgent')->count(),
-                AdoptionAnnouncement::where('urgency_level', 'very_urgent')->count(),
+                (int) ($announcementAgg->urgency_normal ?? 0),
+                (int) ($announcementAgg->urgency_urgent ?? 0),
+                (int) ($announcementAgg->urgency_very_urgent ?? 0),
             ],
         ];
 
@@ -267,21 +371,26 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
+        $myAnnouncementAgg = AdoptionAnnouncement::whereHas('animal', function ($q) use ($user) {
+            $q->where('user_id', $user->id);
+        })->selectRaw("
+            SUM(CASE WHEN publication_status = 'published' THEN 1 ELSE 0 END) as active_listings,
+            SUM(CASE WHEN review_status = 'pending' THEN 1 ELSE 0 END) as pending_listings,
+            SUM(CASE WHEN review_status = 'revision_requested' THEN 1 ELSE 0 END) as revision_listings
+        ")->first();
+
+        $myApplicationAgg = $user->adoptionApplications()->selectRaw("
+            COUNT(*) as total,
+            SUM(CASE WHEN status IN ('pending', 'in_review', 'revision_requested', 'approved') THEN 1 ELSE 0 END) as running_count
+        ")->first();
+
         $stats = [
             'my_animals' => $user->animals()->count(),
-            'active_listings' => AdoptionAnnouncement::whereHas('animal', function ($q) use ($user) {
-                $q->where('user_id', $user->id);
-            })->where('publication_status', 'published')->count(),
-            'pending_listings' => AdoptionAnnouncement::whereHas('animal', function ($q) use ($user) {
-                $q->where('user_id', $user->id);
-            })->where('review_status', 'pending')->count(),
-            'revision_listings' => AdoptionAnnouncement::whereHas('animal', function ($q) use ($user) {
-                $q->where('user_id', $user->id);
-            })->where('review_status', 'revision_requested')->count(),
-            'my_applications' => $user->adoptionApplications()->count(),
-            'running_applications' => $user->adoptionApplications()
-                ->whereIn('status', ['pending', 'in_review', 'revision_requested', 'approved'])
-                ->count(),
+            'active_listings' => (int) ($myAnnouncementAgg->active_listings ?? 0),
+            'pending_listings' => (int) ($myAnnouncementAgg->pending_listings ?? 0),
+            'revision_listings' => (int) ($myAnnouncementAgg->revision_listings ?? 0),
+            'my_applications' => (int) ($myApplicationAgg->total ?? 0),
+            'running_applications' => (int) ($myApplicationAgg->running_count ?? 0),
             'my_favorites' => $user->adoptionFavorites()->count(),
             'unread_notifications' => $user->unreadNotifications()->count(),
         ];
