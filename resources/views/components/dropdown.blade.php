@@ -1,35 +1,100 @@
-@props(['align' => 'right', 'width' => '48', 'contentClasses' => 'py-1 bg-white'])
+@props([
+    'align' => 'right',
+    'width' => '48',
+    'contentClasses' => 'py-1 bg-white',
+])
 
 @php
-$alignmentClasses = match ($align) {
-    'left' => 'ltr:origin-top-left rtl:origin-top-right start-0',
-    'top' => 'origin-top',
-    default => 'ltr:origin-top-right rtl:origin-top-left end-0',
-};
+    $alignmentClasses = match ($align) {
+        'left' => 'left-0 origin-top-left',
+        'top' => 'left-0 origin-top',
+        default => 'right-0 origin-top-right',
+    };
 
-$width = match ($width) {
-    '48' => 'w-48',
-    default => $width,
-};
+    $width = match ($width) {
+        '48' => 'w-48',
+        default => $width,
+    };
+
+    $dropdownId = 'af-dropdown-' . \Illuminate\Support\Str::uuid();
 @endphp
 
-<div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false">
-    <div @click="open = ! open">
-        {{ $trigger }}
+<div class="relative inline-block" data-af-dropdown>
+    <div>
+        <button
+            type="button"
+            data-af-dropdown-trigger
+            aria-expanded="false"
+            aria-controls="{{ $dropdownId }}"
+            class="focus:outline-none"
+        >
+            {{ $trigger }}
+        </button>
     </div>
 
-    <div x-show="open"
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 scale-95"
-            x-transition:enter-end="opacity-100 scale-100"
-            x-transition:leave="transition ease-in duration-75"
-            x-transition:leave-start="opacity-100 scale-100"
-            x-transition:leave-end="opacity-0 scale-95"
-            class="absolute z-50 mt-2 {{ $width }} rounded-md shadow-lg {{ $alignmentClasses }}"
-            style="display: none;"
-            @click="open = false">
+    <div
+        id="{{ $dropdownId }}"
+        data-af-dropdown-menu
+        class="absolute z-[9999] mt-2 {{ $width }} {{ $alignmentClasses }} rounded-md shadow-lg {{ $contentClasses }}"
+        style="display: none;"
+    >
         <div class="rounded-md ring-1 ring-black ring-opacity-5 {{ $contentClasses }}">
             {{ $content }}
         </div>
     </div>
 </div>
+
+@once
+    @push('scripts')
+        <script>
+            (() => {
+                if (window.__animalFriendsDropdownInitialized) return;
+                window.__animalFriendsDropdownInitialized = true;
+
+                document.addEventListener('click', (event) => {
+                    const trigger = event.target.closest('[data-af-dropdown-trigger]');
+                    const currentDropdown = trigger?.closest('[data-af-dropdown]');
+
+                    document.querySelectorAll('[data-af-dropdown]').forEach((dropdown) => {
+                        const menu = dropdown.querySelector('[data-af-dropdown-menu]');
+                        const button = dropdown.querySelector('[data-af-dropdown-trigger]');
+
+                        if (!menu || !button) return;
+
+                        if (dropdown === currentDropdown) {
+                            const isOpen = menu.style.display !== 'none';
+                            menu.style.display = isOpen ? 'none' : 'block';
+                            button.setAttribute('aria-expanded', String(!isOpen));
+                        } else {
+                            menu.style.display = 'none';
+                            button.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+
+                    if (!trigger && !event.target.closest('[data-af-dropdown-menu]')) {
+                        document.querySelectorAll('[data-af-dropdown]').forEach((dropdown) => {
+                            const menu = dropdown.querySelector('[data-af-dropdown-menu]');
+                            const button = dropdown.querySelector('[data-af-dropdown-trigger]');
+                            if (menu) menu.style.display = 'none';
+                            if (button) button.setAttribute('aria-expanded', 'false');
+                        });
+                    }
+                });
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key !== 'Escape') return;
+
+                    document.querySelectorAll('[data-af-dropdown]').forEach((dropdown) => {
+                        const menu = dropdown.querySelector('[data-af-dropdown-menu]');
+                        const button = dropdown.querySelector('[data-af-dropdown-trigger]');
+                        if (menu) menu.style.display = 'none';
+                        if (button) {
+                            button.setAttribute('aria-expanded', 'false');
+                            button.focus();
+                        }
+                    });
+                });
+            })();
+        </script>
+    @endpush
+@endonce
