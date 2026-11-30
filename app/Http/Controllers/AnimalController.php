@@ -19,7 +19,6 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use App\Support\MediaUrl;
 use Illuminate\Http\RedirectResponse;
 
 class AnimalController extends Controller
@@ -192,7 +191,7 @@ class AnimalController extends Controller
                 $primaryIndex = (int) ($request->input('primary_photo_index', 0));
 
                 foreach ($request->file('photos') as $index => $photo) {
-                    $path = $photo->store('animals/' . $animal->id, MediaUrl::mediaDisk());
+                    $path = $photo->store('animals/' . $animal->id, 'public');
                     $storedPhotos[] = $path;
 
                     $animal->photos()->create([
@@ -235,7 +234,7 @@ class AnimalController extends Controller
             });
         } catch (\Throwable $exception) {
             foreach ($storedPhotos as $path) {
-                MediaUrl::deleteIfExists($path);
+                Storage::disk('public')->delete($path);
             }
 
             throw $exception;
@@ -442,7 +441,7 @@ class AnimalController extends Controller
         try {
             if (count($newFiles) > 0) {
                 foreach ($newFiles as $photo) {
-                    $path = $photo->store('animals/' . $animal->id, MediaUrl::mediaDisk());
+                    $path = $photo->store('animals/' . $animal->id, 'public');
                     $newPhotoPaths[] = $path;
                 }
             }
@@ -593,12 +592,12 @@ class AnimalController extends Controller
 
             foreach (array_unique($oldPhotoPaths) as $path) {
                 if ($path && !AnimalPhoto::where('photo_path', $path)->exists()) {
-                    MediaUrl::deleteIfExists($path);
+                    Storage::disk('public')->delete($path);
                 }
             }
         } catch (\Throwable $exception) {
             foreach ($newPhotoPaths as $path) {
-                MediaUrl::deleteIfExists($path);
+                Storage::disk('public')->delete($path);
             }
             throw $exception;
         }
@@ -641,7 +640,9 @@ class AnimalController extends Controller
 
         // Hapus berkas foto fisik
         foreach ($animal->photos as $photo) {
-            MediaUrl::deleteIfExists($photo->photo_path);
+            if ($photo->photo_path && Storage::disk('public')->exists($photo->photo_path)) {
+                Storage::disk('public')->delete($photo->photo_path);
+            }
         }
 
         if (class_exists(ActivityLog::class)) {

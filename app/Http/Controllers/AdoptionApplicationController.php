@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use App\Support\MediaUrl;
 use Illuminate\Http\RedirectResponse;
 
 class AdoptionApplicationController extends Controller
@@ -174,7 +173,7 @@ class AdoptionApplicationController extends Controller
             $uploadedDocName = $file->getClientOriginalName();
             $uploadedDocSize = round($file->getSize() / 1024);
             $uploadedDocMime = $file->getClientMimeType();
-            $uploadedDocPath = $file->store('application_documents/' . auth()->id(), MediaUrl::documentDisk());
+            $uploadedDocPath = $file->store('application_documents/' . auth()->id(), 'public');
         }
 
         try {
@@ -243,7 +242,7 @@ class AdoptionApplicationController extends Controller
             });
         } catch (\Throwable $e) {
             if ($uploadedDocPath) {
-                MediaUrl::deleteIfExists($uploadedDocPath, MediaUrl::documentDisk());
+                Storage::disk('public')->delete($uploadedDocPath);
             }
             throw $e;
         }
@@ -328,7 +327,7 @@ class AdoptionApplicationController extends Controller
 
         $newDocPath = null;
         if ($request->hasFile('document')) {
-            $newDocPath = $request->file('document')->store('adoption_documents/' . auth()->id(), MediaUrl::documentDisk());
+            $newDocPath = $request->file('document')->store('adoption_documents/' . auth()->id(), 'public');
         }
 
         DB::transaction(function () use ($application, $validated, $request, $newDocPath) {
@@ -400,18 +399,16 @@ class AdoptionApplicationController extends Controller
             'Anda tidak memiliki hak akses untuk melihat dokumen ini.'
         );
 
-        $documentDiskName = MediaUrl::documentDisk();
-
         abort_unless(
-            $document->file_path && Storage::disk($documentDiskName)->exists($document->file_path),
+            $document->file_path && Storage::disk('public')->exists($document->file_path),
             404,
             'Berkas dokumen tidak ditemukan.'
         );
 
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $documentDisk */
-        $documentDisk = Storage::disk($documentDiskName);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $publicDisk */
+        $publicDisk = Storage::disk('public');
 
-        return $documentDisk->response($document->file_path, $document->original_name ?? basename($document->file_path));
+        return $publicDisk->response($document->file_path, $document->original_name ?? basename($document->file_path));
     }
 
     /**

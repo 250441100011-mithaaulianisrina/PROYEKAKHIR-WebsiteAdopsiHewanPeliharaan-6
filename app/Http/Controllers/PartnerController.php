@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Partner;
-use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -124,12 +123,12 @@ class PartnerController extends Controller
 
         $logoPath = null;
         if ($request->hasFile('logo')) {
-            $logoPath = $request->file('logo')->store('partners', MediaUrl::mediaDisk());
+            $logoPath = $request->file('logo')->store('partners', 'public');
         }
 
         $coverPath = null;
         if ($request->hasFile('cover_photo')) {
-            $coverPath = $request->file('cover_photo')->store('partners/covers', MediaUrl::mediaDisk());
+            $coverPath = $request->file('cover_photo')->store('partners/covers', 'public');
         }
 
         $socialLinks = array_filter($validated['social_links'] ?? [], fn ($v) => !empty($v));
@@ -216,13 +215,17 @@ class PartnerController extends Controller
         }
 
         if ($request->hasFile('logo')) {
-            MediaUrl::deleteIfExists($partner->logo_path);
-            $validated['logo_path'] = $request->file('logo')->store('partners', MediaUrl::mediaDisk());
+            if ($partner->logo_path && Storage::disk('public')->exists($partner->logo_path)) {
+                Storage::disk('public')->delete($partner->logo_path);
+            }
+            $validated['logo_path'] = $request->file('logo')->store('partners', 'public');
         }
 
         if ($request->hasFile('cover_photo')) {
-            MediaUrl::deleteIfExists($partner->cover_photo_path);
-            $validated['cover_photo_path'] = $request->file('cover_photo')->store('partners/covers', MediaUrl::mediaDisk());
+            if ($partner->cover_photo_path && Storage::disk('public')->exists($partner->cover_photo_path)) {
+                Storage::disk('public')->delete($partner->cover_photo_path);
+            }
+            $validated['cover_photo_path'] = $request->file('cover_photo')->store('partners/covers', 'public');
         }
 
         $socialLinks = array_filter($validated['social_links'] ?? [], fn ($v) => !empty($v));
@@ -283,8 +286,12 @@ class PartnerController extends Controller
 
         $name = $partner->name;
 
-        MediaUrl::deleteIfExists($partner->logo_path);
-        MediaUrl::deleteIfExists($partner->cover_photo_path);
+        if ($partner->logo_path && Storage::disk('public')->exists($partner->logo_path)) {
+            Storage::disk('public')->delete($partner->logo_path);
+        }
+        if ($partner->cover_photo_path && Storage::disk('public')->exists($partner->cover_photo_path)) {
+            Storage::disk('public')->delete($partner->cover_photo_path);
+        }
 
         $partner->delete();
 

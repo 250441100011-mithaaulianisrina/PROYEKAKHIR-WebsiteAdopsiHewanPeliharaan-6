@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\ActivityLog;
 use App\Models\User;
-use App\Support\MediaUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -71,16 +70,20 @@ class ProfileController extends Controller
 
         // Handle avatar removal
         if ($request->boolean('remove_avatar')) {
-            MediaUrl::deleteIfExists($user->avatar);
+            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+                Storage::disk('public')->delete($user->avatar);
+            }
             $user->avatar = null;
         }
 
         // Handle new avatar upload
         if ($request->hasFile('avatar')) {
             // Delete old avatar if exists
-            MediaUrl::deleteIfExists($user->avatar);
+            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+                Storage::disk('public')->delete($user->avatar);
+            }
 
-            $path = $request->file('avatar')->store('avatars/' . $user->id, MediaUrl::mediaDisk());
+            $path = $request->file('avatar')->store('avatars/' . $user->id, 'public');
             $user->avatar = $path;
         }
 
@@ -118,7 +121,9 @@ class ProfileController extends Controller
         }
 
         // Delete avatar file if exists
-        MediaUrl::deleteIfExists($user->avatar);
+        if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+            Storage::disk('public')->delete($user->avatar);
+        }
 
         if (class_exists(ActivityLog::class)) {
             ActivityLog::record(

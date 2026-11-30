@@ -5,7 +5,6 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
-use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -126,7 +125,7 @@ class UserController extends Controller
 
         $avatarPath = null;
         if ($request->hasFile('avatar')) {
-            $avatarPath = $request->file('avatar')->store('avatars', MediaUrl::mediaDisk());
+            $avatarPath = $request->file('avatar')->store('avatars', 'public');
         }
 
         $user = DB::transaction(function () use ($validated, $request, $avatarPath) {
@@ -399,7 +398,9 @@ class UserController extends Controller
         }
 
         $name = $user->name;
-        MediaUrl::deleteIfExists($user->avatar_path);
+        if ($user->avatar_path && Storage::disk('public')->exists($user->avatar_path)) {
+            Storage::disk('public')->delete($user->avatar_path);
+        }
         $user->delete();
 
         ActivityLog::record(
