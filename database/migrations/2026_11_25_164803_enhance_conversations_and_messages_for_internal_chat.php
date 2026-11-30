@@ -11,19 +11,17 @@ return new class extends Migration
     {
         Schema::table('conversations', function (Blueprint $table) {
             if (!Schema::hasColumn('conversations', 'status')) {
-                $table->string('status', 30)->default('active')->after('is_active')->index('conv_status_idx');
+                $table->string('status', 30)->default('active')->index('conv_status_idx');
             }
             if (!Schema::hasColumn('conversations', 'assigned_staff_id')) {
                 $table->foreignId('assigned_staff_id')
                     ->nullable()
-                    ->after('adopter_id')
                     ->constrained('users')
                     ->nullOnDelete();
             }
             if (!Schema::hasColumn('conversations', 'last_message_by')) {
                 $table->foreignId('last_message_by')
                     ->nullable()
-                    ->after('last_message_at')
                     ->constrained('users')
                     ->nullOnDelete();
             }
@@ -33,19 +31,19 @@ return new class extends Migration
             $table->text('message')->nullable()->change();
 
             if (!Schema::hasColumn('messages', 'attachment_path')) {
-                $table->string('attachment_path')->nullable()->after('message');
+               $table->string('attachment_path')->nullable();
             }
             if (!Schema::hasColumn('messages', 'attachment_name')) {
-                $table->string('attachment_name')->nullable()->after('attachment_path');
+                $table->string('attachment_name')->nullable();
             }
             if (!Schema::hasColumn('messages', 'attachment_mime')) {
-                $table->string('attachment_mime', 100)->nullable()->after('attachment_name');
+                $table->string('attachment_mime', 100)->nullable();
             }
             if (!Schema::hasColumn('messages', 'attachment_size')) {
-                $table->unsignedInteger('attachment_size')->nullable()->after('attachment_mime');
+                $table->unsignedInteger('attachment_size')->nullable();
             }
             if (!Schema::hasColumn('messages', 'edited_at')) {
-                $table->timestamp('edited_at')->nullable()->after('read_at');
+                $table->timestamp('edited_at')->nullable();
             }
         });
 

@@ -13,7 +13,6 @@ return new class extends Migration
             if (!Schema::hasColumn('conversations', 'adoption_announcement_id')) {
                 $table->foreignId('adoption_announcement_id')
                     ->nullable()
-                    ->after('adoption_application_id')
                     ->constrained('adoption_announcements')
                     ->cascadeOnDelete();
             }
@@ -21,7 +20,6 @@ return new class extends Migration
             if (!Schema::hasColumn('conversations', 'member_id')) {
                 $table->foreignId('member_id')
                     ->nullable()
-                    ->after('adoption_announcement_id')
                     ->constrained('users')
                     ->cascadeOnDelete();
             }

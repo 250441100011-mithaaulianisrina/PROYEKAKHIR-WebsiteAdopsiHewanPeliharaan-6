@@ -11,10 +11,10 @@ return new class extends Migration
     {
         Schema::table('articles', function (Blueprint $table) {
             if (!Schema::hasColumn('articles', 'status')) {
-                $table->string('status', 30)->default('published')->after('is_published');
+                $table->string('status', 30)->default('published');
             }
             if (!Schema::hasColumn('articles', 'scheduled_at')) {
-                $table->timestamp('scheduled_at')->nullable()->after('published_at');
+                $table->timestamp('scheduled_at')->nullable();
             }
         });
 
@@ -26,25 +26,25 @@ return new class extends Migration
 
         Schema::table('adoption_announcements', function (Blueprint $table) {
             if (!Schema::hasColumn('adoption_announcements', 'h5_notified_at')) {
-                $table->timestamp('h5_notified_at')->nullable()->after('expires_at');
+                $table->timestamp('h5_notified_at')->nullable();
             }
             if (!Schema::hasColumn('adoption_announcements', 'h5_notified_deadline')) {
-                $table->timestamp('h5_notified_deadline')->nullable()->after('h5_notified_at');
+                $table->timestamp('h5_notified_deadline')->nullable();
             }
         });
 
         Schema::table('partners', function (Blueprint $table) {
             if (!Schema::hasColumn('partners', 'cover_photo_path')) {
-                $table->string('cover_photo_path')->nullable()->after('logo_path');
+                $table->string('cover_photo_path')->nullable();
             }
             if (!Schema::hasColumn('partners', 'social_links')) {
-                $table->text('social_links')->nullable()->after('website');
+                $table->text('social_links')->nullable();
             }
         });
 
         Schema::table('animal_type_requests', function (Blueprint $table) {
             if (!Schema::hasColumn('animal_type_requests', 'reason')) {
-                $table->text('reason')->nullable()->after('requested_name');
+                $table->text('reason')->nullable();
             }
         });
     }

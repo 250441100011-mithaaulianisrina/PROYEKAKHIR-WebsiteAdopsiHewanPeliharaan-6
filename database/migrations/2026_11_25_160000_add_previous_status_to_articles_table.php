@@ -10,7 +10,7 @@ return new class extends Migration
     {
         if (Schema::hasTable('articles') && !Schema::hasColumn('articles', 'previous_status')) {
             Schema::table('articles', function (Blueprint $table) {
-                $table->string('previous_status', 30)->nullable()->after('status');
+                $table->string('previous_status', 30)->nullable();
             });
         }
     }

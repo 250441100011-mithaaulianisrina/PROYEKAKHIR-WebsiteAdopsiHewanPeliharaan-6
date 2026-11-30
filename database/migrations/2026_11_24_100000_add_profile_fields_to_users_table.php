@@ -13,22 +13,22 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             if (!Schema::hasColumn('users', 'phone')) {
-                $table->string('phone', 30)->nullable()->after('email');
+                $table->string('phone', 30)->nullable();
             }
             if (!Schema::hasColumn('users', 'avatar')) {
-                $table->string('avatar')->nullable()->after('phone');
+                $table->string('avatar')->nullable();
             }
             if (!Schema::hasColumn('users', 'address')) {
-                $table->text('address')->nullable()->after('avatar');
+                $table->text('address')->nullable();
             }
             if (!Schema::hasColumn('users', 'city')) {
-                $table->string('city', 100)->nullable()->after('address');
+                $table->string('city', 100)->nullable();
             }
             if (!Schema::hasColumn('users', 'province')) {
-                $table->string('province', 100)->nullable()->after('city');
+                $table->string('province', 100)->nullable();
             }
             if (!Schema::hasColumn('users', 'is_active')) {
-                $table->boolean('is_active')->default(true)->after('province');
+                $table->boolean('is_active')->default(true);
             }
         });
     }
