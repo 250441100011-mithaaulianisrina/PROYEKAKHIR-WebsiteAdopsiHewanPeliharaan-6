@@ -79,7 +79,7 @@
                                 Pemilik saat ini: <strong class="text-stone-800">{{ $application->announcement->animal->user->name }}</strong> ({{ $application->announcement->animal->user->phone ?? 'WA tidak ada' }}) • Lokasi: {{ $application->announcement->city }}
                             </p>
                         </div>
-                        <a href="{{ route('applications.document', $doc->id) }}" target="_blank"
+                        <a href="{{ route('public.announcements.show', $application->announcement->slug) }}" target="_blank"
                            class="text-xs font-semibold text-[#0c1b3a] hover:underline flex items-center gap-1 self-start sm:self-center">
                             <span>Lihat Pengumuman</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>

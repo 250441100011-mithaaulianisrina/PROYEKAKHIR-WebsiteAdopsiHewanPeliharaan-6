@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -19,7 +20,7 @@ class MediaUrl
 
     public static function deleteIfExists(?string $path, ?string $disk = null): void
     {
-        if (!$path) {
+        if (! $path) {
             return;
         }
 
@@ -36,7 +37,7 @@ class MediaUrl
 
     public static function forStoragePath(?string $path, string $fallback, ?string $disk = null): string
     {
-        if (!$path) {
+        if (! $path) {
             return asset($fallback);
         }
 
@@ -50,11 +51,11 @@ class MediaUrl
         if ($disk !== 'public') {
             $publicBaseUrl = config("filesystems.disks.{$disk}.url");
             if (is_string($publicBaseUrl) && $publicBaseUrl !== '') {
-                return rtrim($publicBaseUrl, '/') . '/' . $path;
+                return rtrim($publicBaseUrl, '/').'/'.$path;
             }
 
             $diskConfig = config("filesystems.disks.{$disk}", []);
-            if (!empty($diskConfig['key']) && !empty($diskConfig['secret']) && !empty($diskConfig['endpoint'])) {
+            if (! empty($diskConfig['key']) && ! empty($diskConfig['secret']) && ! empty($diskConfig['endpoint'])) {
                 try {
                     return Storage::disk($disk)->url($path);
                 } catch (\Throwable) {
@@ -63,17 +64,18 @@ class MediaUrl
             }
         }
 
-        // Utamakan file pada bucket publik Supabase.
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $mediaDisk */
-        $mediaDisk = Storage::disk('supabase_media');
+        if ($disk === 'supabase_media') {
+            /** @var FilesystemAdapter $mediaDisk */
+            $mediaDisk = Storage::disk($disk);
 
-        if ($mediaDisk->exists($path)) {
-            return $mediaDisk->url($path);
+            if ($mediaDisk->exists($path)) {
+                return $mediaDisk->url($path);
+            }
         }
 
         // Fallback untuk file lama yang masih tersimpan lokal.
         if (Storage::disk('public')->exists($path)) {
-            return asset('storage/' . $path);
+            return asset('storage/'.$path);
         }
 
         return asset($fallback);
