@@ -29,6 +29,7 @@ RUN apt-get update \
     && install-php-extensions \
         pdo_pgsql \
         gd \
+        exif \
         intl \
         zip \
         bcmath \
