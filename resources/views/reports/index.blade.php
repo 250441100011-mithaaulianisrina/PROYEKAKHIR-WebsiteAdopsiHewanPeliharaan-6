@@ -82,6 +82,18 @@
             </div>
         </div>
 
+        @php
+            $applicationStatusChartData = [
+                (int) $applicationStats['pending'],
+                (int) $applicationStats['in_review'],
+                (int) $applicationStats['approved'],
+                (int) $applicationStats['revision_requested'],
+                (int) $applicationStats['rejected'],
+                (int) $applicationStats['completed'],
+            ];
+            $hasApplicationStatusData = array_sum($applicationStatusChartData) > 0;
+        @endphp
+
         {{-- Grafik Laporan --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="af-warm-card rounded-2xl border p-5 relative overflow-hidden">
@@ -110,11 +122,19 @@
             </div>
             <div class="af-warm-card rounded-2xl border p-5 relative overflow-hidden">
                 <div class="flex items-center justify-between mb-1">
-                    <h3 class="text-base font-bold text-[#1e2d26] font-serif">Status Permohonan &amp; Urgensi Satwa</h3>
+                    <h3 class="text-base font-bold text-[#1e2d26] font-serif">Status Permohonan Adopsi</h3>
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#4a1525] text-[#f3c87b]">Proporsi</span>
                 </div>
                 <p class="text-xs text-stone-600 mb-4">Perbandingan status permohonan adopsi pada periode {{ $periodLabel }}</p>
-                <div class="h-64"><canvas id="reportApplicationStatusChart"></canvas></div>
+                <div class="h-64 relative">
+                    <canvas id="reportApplicationStatusChart"></canvas>
+                    @unless ($hasApplicationStatusData)
+                        <div role="status" class="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-[#fff8e9] px-5 text-center">
+                            <p class="text-sm font-bold text-stone-700">Belum ada data status permohonan</p>
+                            <p class="mt-1 text-xs text-stone-500">Tidak ada status permohonan yang dapat ditampilkan pada {{ $periodLabel }}. Pilih periode lain untuk melihat diagram.</p>
+                        </div>
+                    @endunless
+                </div>
             </div>
         </div>
 
@@ -353,14 +373,7 @@
                 data: {
                     labels: ['Menunggu', 'Diproses', 'Disetujui', 'Perlu Perbaikan', 'Ditolak', 'Adopsi Selesai'],
                     datasets: [{
-                        data: [
-                            {{ (int) $applicationStats['pending'] }},
-                            {{ (int) $applicationStats['in_review'] }},
-                            {{ (int) $applicationStats['approved'] }},
-                            {{ (int) $applicationStats['revision_requested'] }},
-                            {{ (int) $applicationStats['rejected'] }},
-                            {{ (int) $applicationStats['completed'] }}
-                        ],
+                        data: @json($applicationStatusChartData),
                         backgroundColor: ['#d99b26', '#1f4f9c', '#193027', '#9b4628', '#8c2d46', '#136f63'],
                         hoverOffset: 8,
                         borderWidth: 2,
@@ -373,7 +386,11 @@
                     cutout: '62%',
                     animation: { duration: 950, easing: 'easeOutQuart' },
                     plugins: {
-                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 12, font: { size: 11 } } },
+                        legend: {
+                            display: @json($hasApplicationStatusData),
+                            position: 'bottom',
+                            labels: { usePointStyle: true, padding: 12, font: { size: 11 } }
+                        },
                         tooltip: darkTooltip
                     }
                 }

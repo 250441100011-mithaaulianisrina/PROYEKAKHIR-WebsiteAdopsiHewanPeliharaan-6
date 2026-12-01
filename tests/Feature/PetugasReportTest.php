@@ -12,7 +12,9 @@ class PetugasReportTest extends TestCase
     use RefreshDatabase;
 
     private User $superAdmin;
+
     private User $petugas;
+
     private User $member;
 
     protected function setUp(): void
@@ -40,6 +42,8 @@ class PetugasReportTest extends TestCase
         $response->assertSee('id="reportCategoryChart"', false);
         $response->assertSee('id="reportTopArticlesChart"', false);
         $response->assertSee('id="reportApplicationStatusChart"', false);
+        $response->assertSee('Belum ada data status permohonan');
+        $response->assertSee('Tidak ada status permohonan yang dapat ditampilkan pada');
         $response->assertSee('new Chart(document.getElementById(\'reportMonthlyChart\')', false);
         $response->assertSee(route('petugas.reports.print'), false);
         $response->assertSee(route('petugas.reports.pdf'), false);
