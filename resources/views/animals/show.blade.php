@@ -31,14 +31,40 @@
         $announcement = $animal->adoptionAnnouncements->first();
         $photos = $animal->photos->sortBy('sort_order')->values();
         $primaryPhoto = $photos->firstWhere('is_primary', true) ?? $photos->first();
-        $primaryPhotoUrl = $primaryPhoto?->photo_url;
+        $primaryIndex = $primaryPhoto ? max(0, $photos->search(fn ($p) => $p->id === $primaryPhoto->id)) : 0;
         $photoUrls = $photos->map(fn ($photo) => $photo->photo_url)->values();
     @endphp
 
     <div
         x-data="{
-            activePhoto: @js($primaryPhotoUrl),
-            photos: @js($photoUrls)
+            activeIndex: {{ $primaryIndex }},
+            photos: @js($photoUrls),
+            touchStartX: 0,
+            touchStartY: 0,
+            get activePhoto() {
+                return this.photos[this.activeIndex] ?? null;
+            },
+            selectPhoto(idx) {
+                if (idx < 0 || idx >= this.photos.length) return;
+                this.activeIndex = idx;
+                this.$nextTick(() => {
+                    const btn = this.$refs['thumb_' + idx];
+                    if (btn && typeof btn.scrollIntoView === 'function') {
+                        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
+                });
+            },
+            stepPhoto(delta) {
+                if (this.photos.length <= 1) return;
+                const next = (this.activeIndex + delta + this.photos.length) % this.photos.length;
+                this.selectPhoto(next);
+            },
+            scrollThumbs(dir) {
+                const strip = this.$refs.thumbStrip;
+                if (!strip) return;
+                const step = Math.max(140, Math.floor(strip.clientWidth * 0.75));
+                strip.scrollBy({ left: dir * step, behavior: 'smooth' });
+            }
         }"
         class="py-4 space-y-6 max-w-5xl mx-auto"
     >
@@ -115,34 +141,65 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             {{-- LEFT: PHOTO CAROUSEL & GALLERY (5 COLS) --}}
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
+            <div class="lg:col-span-5 min-w-0 bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 space-y-4">
                 <!-- Main Display Photo -->
-                <div class="w-full h-72 rounded-2xl bg-gray-100 overflow-hidden border border-gray-200 relative shadow-inner">
+                <div
+                    class="w-full aspect-[4/3] min-h-[220px] max-h-[420px] rounded-2xl bg-[#f6f3eb] overflow-hidden border border-gray-200 relative shadow-inner flex items-center justify-center touch-pan-y select-none"
+                    @touchstart.passive="if ($event.touches.length === 1) { touchStartX = $event.touches[0].clientX; touchStartY = $event.touches[0].clientY; }"
+                    @touchend.passive="if ($event.changedTouches.length === 1) { const dx = $event.changedTouches[0].clientX - touchStartX; const dy = $event.changedTouches[0].clientY - touchStartY; if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { stepPhoto(dx < 0 ? 1 : -1); } }"
+                >
                     <template x-if="activePhoto">
-                        <img :src="activePhoto" alt="{{ $animal->name }}" class="w-full h-full object-cover transition duration-300">
+                        <img :src="activePhoto" alt="{{ $animal->name }}" class="w-full h-full object-contain transition duration-300">
                     </template>
                     <template x-if="!activePhoto">
                         <div class="w-full h-full flex items-center justify-center text-4xl text-gray-400">🐾</div>
                     </template>
+
+                    @if ($photos->count() > 1)
+                        <button type="button" @click="stepPhoto(-1)" aria-label="Foto sebelumnya"
+                                class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-[#4a1428] border border-gray-200 shadow-md flex items-center justify-center hover:bg-white transition">
+                            <x-lucide-icon name="chevron-left" size="18" />
+                        </button>
+                        <button type="button" @click="stepPhoto(1)" aria-label="Foto berikutnya"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 text-[#4a1428] border border-gray-200 shadow-md flex items-center justify-center hover:bg-white transition">
+                            <x-lucide-icon name="chevron-right" size="18" />
+                        </button>
+                        <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#4a1428]/80 text-white text-[11px] font-bold">
+                            <span x-text="activeIndex + 1"></span> / {{ $photos->count() }}
+                        </span>
+                    @endif
                 </div>
 
                 <!-- Thumbnail Switcher -->
                 @if ($photos->count() > 1)
-                    <div class="flex items-center gap-2 overflow-x-auto pb-1">
-                        @foreach ($photos as $idx => $photo)
-                            @php $pUrl = $photo->photo_url; @endphp
-                            <button
-                                type="button"
-                                @click="activePhoto = '{{ $pUrl }}'"
-                                class="w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition"
-                                :class="activePhoto === '{{ $pUrl }}' ? 'border-[#9d174d] ring-2 ring-[#9d174d]/30' : 'border-gray-200 opacity-70 hover:opacity-100'"
-                            >
-                                <img src="{{ $pUrl }}" alt="Foto {{ $idx + 1 }}" class="w-full h-full object-cover">
-                            </button>
-                        @endforeach
+                    <div class="flex items-center gap-2 min-w-0 w-full">
+                        <button type="button" @click="scrollThumbs(-1)" aria-label="Geser thumbnail ke kiri"
+                                class="w-7 h-7 rounded-full border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 flex items-center justify-center shrink-0 shadow-xs">
+                            <x-lucide-icon name="chevron-left" size="15" />
+                        </button>
+                        <div x-ref="thumbStrip" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto scroll-smooth snap-x snap-mandatory touch-pan-x pb-1">
+                            @foreach ($photos as $idx => $photo)
+                                @php $pUrl = $photo->photo_url; @endphp
+                                <button
+                                    type="button"
+                                    x-ref="thumb_{{ $idx }}"
+                                    @click="selectPhoto({{ $idx }})"
+                                    class="w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 snap-start transition bg-[#f6f3eb]"
+                                    :class="activeIndex === {{ $idx }} ? 'border-[#9d174d] ring-2 ring-[#9d174d]/30 opacity-100' : 'border-gray-200 opacity-70 hover:opacity-100'"
+                                >
+                                    <img src="{{ $pUrl }}" alt="Foto {{ $idx + 1 }}" class="w-full h-full object-cover">
+                                </button>
+                            @endforeach
+                        </div>
+                        <button type="button" @click="scrollThumbs(1)" aria-label="Geser thumbnail ke kanan"
+                                class="w-7 h-7 rounded-full border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 flex items-center justify-center shrink-0 shadow-xs">
+                            <x-lucide-icon name="chevron-right" size="15" />
+                        </button>
                     </div>
                 @endif
-                <p class="text-xs text-gray-400 text-center">Terdapat total {{ $photos->count() }} foto yang diunggah.</p>
+                <p class="text-xs text-gray-500 text-center">
+                    Terdapat total {{ $photos->count() }} foto{{ $photos->count() > 1 ? ' • Geser atau pilih thumbnail untuk melihat semua foto' : '' }}.
+                </p>
             </div>
 
             {{-- RIGHT: ANIMAL INFORMATION (7 COLS) --}}
