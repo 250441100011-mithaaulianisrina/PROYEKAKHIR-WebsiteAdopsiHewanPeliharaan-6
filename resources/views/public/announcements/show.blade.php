@@ -134,9 +134,14 @@
         <div class="af-detail-layout">
 
             {{-- GALERI FOTO / CAROUSEL + LIGHTBOX --}}
+            @php
+                $initialPhotoIndex = $primaryPhoto
+                    ? max(0, $photos->search(fn ($p) => $p->id === $primaryPhoto->id))
+                    : 0;
+            @endphp
             <section class="af-detail-gallery" aria-label="Galeri Foto Hewan">
                 <div class="af-gallery-frame">
-                    <div class="af-detail-main-image">
+                    <div class="af-detail-main-image" id="detailMainImageBox">
                         @if ($primaryPhoto)
                             <img
                                 id="mainAnimalImage"
@@ -163,7 +168,7 @@
                                 </button>
                                 <span class="af-photo-counter" id="photoCounter">
                                     <x-lucide-icon name="camera" size="13" />
-                                    <span>1 / {{ $photos->count() }}</span>
+                                    <span>{{ $initialPhotoIndex + 1 }} / {{ $photos->count() }}</span>
                                 </span>
                             @endif
                         @else
@@ -174,22 +179,33 @@
                     </div>
 
                     @if ($photos->count() > 1)
-                        <div class="af-detail-thumbnails" id="detailThumbnails">
-                            @foreach ($photos as $idx => $photo)
-                                <button
-                                    type="button"
-                                    class="af-detail-thumbnail {{ $photo->id === $primaryPhoto?->id ? 'active' : '' }}"
-                                    onclick="changeAnimalImage(this, {{ $idx }})"
-                                    data-image="{{ $photoUrl($photo->photo_path) }}"
-                                    aria-label="Lihat foto {{ $loop->iteration }}"
-                                >
-                                    <img
-                                        src="{{ $photoUrl($photo->photo_path) }}"
-                                        alt="Foto {{ $loop->iteration }}"
+                        <div class="af-gallery-thumbs-wrap">
+                            <button type="button" class="af-thumb-nav-btn" onclick="scrollThumbnails(-1)" aria-label="Geser thumbnail ke kiri" title="Geser ke kiri">
+                                <x-lucide-icon name="chevron-left" size="16" />
+                            </button>
+                            <div class="af-detail-thumbnails" id="detailThumbnails">
+                                @foreach ($photos as $idx => $photo)
+                                    <button
+                                        type="button"
+                                        class="af-detail-thumbnail {{ $photo->id === $primaryPhoto?->id ? 'active' : '' }}"
+                                        onclick="changeAnimalImage(this, {{ $idx }})"
+                                        data-image="{{ $photoUrl($photo->photo_path) }}"
+                                        aria-label="Lihat foto {{ $loop->iteration }}"
                                     >
-                                </button>
-                            @endforeach
+                                        <img
+                                            src="{{ $photoUrl($photo->photo_path) }}"
+                                            alt="Foto {{ $loop->iteration }}"
+                                        >
+                                    </button>
+                                @endforeach
+                            </div>
+                            <button type="button" class="af-thumb-nav-btn" onclick="scrollThumbnails(1)" aria-label="Geser thumbnail ke kanan" title="Geser ke kanan">
+                                <x-lucide-icon name="chevron-right" size="16" />
+                            </button>
                         </div>
+                        <p class="af-gallery-hint">
+                            Geser foto atau pilih dari {{ $photos->count() }} thumbnail • Ketuk foto untuk memperbesar
+                        </p>
                     @endif
                 </div>
             </section>
@@ -564,7 +580,7 @@
 @include('layouts.partials.public-footer')
 
 <script>
-    let currentPhotoIndex = 0;
+    let currentPhotoIndex = {{ $initialPhotoIndex ?? 0 }};
 
     function changeAnimalImage(button, index = null) {
         const mainImage = document.getElementById('mainAnimalImage');
@@ -595,6 +611,9 @@
         if (index !== null) {
             currentPhotoIndex = index;
         }
+        if (typeof button.scrollIntoView === 'function') {
+            button.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
         if (counter && thumbnails.length > 0) {
             counter.textContent = (currentPhotoIndex + 1) + ' / ' + thumbnails.length;
         }
@@ -606,6 +625,39 @@
         const nextIndex = (currentPhotoIndex + delta + thumbnails.length) % thumbnails.length;
         changeAnimalImage(thumbnails[nextIndex], nextIndex);
     }
+
+    function scrollThumbnails(direction) {
+        const container = document.getElementById('detailThumbnails');
+        if (!container) return;
+        const step = Math.max(160, Math.floor(container.clientWidth * 0.75));
+        container.scrollBy({ left: direction * step, behavior: 'smooth' });
+    }
+
+    function bindGallerySwipe(element) {
+        if (!element) return;
+        let startX = 0;
+        let startY = 0;
+
+        element.addEventListener('touchstart', function (e) {
+            if (!e.touches || e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        }, { passive: true });
+
+        element.addEventListener('touchend', function (e) {
+            if (!e.changedTouches || e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - startX;
+            const dy = e.changedTouches[0].clientY - startY;
+            if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                stepAnimalImage(dx < 0 ? 1 : -1);
+            }
+        }, { passive: true });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        bindGallerySwipe(document.getElementById('detailMainImageBox'));
+        bindGallerySwipe(document.getElementById('photoLightbox'));
+    });
 
     function openPhotoLightbox() {
         const lightbox = document.getElementById('photoLightbox');
