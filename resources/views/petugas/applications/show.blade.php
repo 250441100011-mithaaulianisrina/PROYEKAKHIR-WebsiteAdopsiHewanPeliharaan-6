@@ -164,7 +164,7 @@
                                             </span>
                                             <span class="text-[11px] text-stone-400">Diunggah: {{ $doc->created_at->format('d/m/Y H:i') }}</span>
                                         </div>
-                                        <a href="{{ $doc->file_url }}" target="_blank"
+                                        <a href="{{ route('petugas.applications.document', $doc) }}" target="_blank"
                                            class="px-3 py-1.5 bg-[#0c1b3a] text-white text-xs font-semibold rounded-lg hover:bg-[#1d3b72] transition-all flex items-center gap-1">
                                             <span>Buka</span>
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>

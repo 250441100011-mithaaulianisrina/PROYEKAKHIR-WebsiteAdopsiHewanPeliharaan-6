@@ -49,8 +49,21 @@
                     this.uploadedFileName = file.name;
                     this.uploadedFileSize = (file.size / 1024).toFixed(0) + ' KB';
                 }
+            },
+            submitForm(event) {
+                if (this.isSubmitting) {
+                    event.preventDefault();
+                    return;
+                }
+                if (event.target && event.target.querySelector('.af-input-invalid')) {
+                    this.isSubmitting = false;
+                    return;
+                }
+                this.isSubmitting = true;
             }
         }"
+        @af-validation-failed.window="isSubmitting = false"
+        @pageshow.window="isSubmitting = false"
         class="py-4 space-y-6 max-w-4xl mx-auto"
     >
         {{-- RINGKASAN HEWAN YANG AKAN DIADOPSI --}}
@@ -93,7 +106,7 @@
             action="{{ route('member.applications.store', $announcement->slug) }}"
             method="POST"
             enctype="multipart/form-data"
-            @submit="isSubmitting = true"
+            @submit="submitForm($event)"
             class="space-y-6"
         >
             @csrf
@@ -298,6 +311,7 @@
                             name="reason"
                             id="reason"
                             rows="3"
+                            minlength="20"
                             required
                             placeholder="Ceritakan mengapa kamu tertarik dengan hewan ini dan bagaimana kamu akan merawatnya..."
                             class="w-full rounded-xl border-gray-300 focus:border-[#9d174d] focus:ring-[#9d174d] text-sm shadow-sm"
@@ -315,6 +329,7 @@
                             name="care_plan"
                             id="care_plan"
                             rows="2"
+                            minlength="20"
                             required
                             placeholder="Contoh: Membawa ke klinik hewan terdekat di kota saya, menyediakan dana darurat medis..."
                             class="w-full rounded-xl border-gray-300 focus:border-[#9d174d] focus:ring-[#9d174d] text-sm shadow-sm"

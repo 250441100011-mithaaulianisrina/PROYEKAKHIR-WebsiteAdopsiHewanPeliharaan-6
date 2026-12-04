@@ -228,10 +228,11 @@ document.addEventListener('DOMContentLoaded', function () {
             if (firstInvalid) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
+                form.dispatchEvent(new CustomEvent('af-validation-failed', { bubbles: true }));
                 firstInvalid.focus({ preventScroll: true });
                 firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
-        });
+        }, true);
     });
 });
 </script>

@@ -523,6 +523,15 @@
                                 <span class="af-cta-note">
                                     Ini adalah pengumuman hewan milik Anda sendiri.
                                 </span>
+                            @elseif ($deadlineStatus === 'expired')
+                                <button type="button" onclick="showExpiredAdoptionNotice()" class="af-cta-button">
+                                    <x-lucide-icon name="heart" size="18" />
+                                    <span>Ajukan Adopsi</span>
+                                    <x-lucide-icon name="alert-circle" size="18" class="af-cta-arrow" />
+                                </button>
+                                <span class="af-cta-note">
+                                    Pengumuman berstatus Terlewati. Klik tombol untuk melihat informasi ketersediaan.
+                                </span>
                             @else
                                 <a href="{{ $adoptUrl }}" class="af-cta-button">
                                     <x-lucide-icon name="heart" size="18" />
@@ -539,17 +548,52 @@
                             </span>
                         @endrole
                     @else
-                        <a href="{{ $adoptUrl }}" class="af-cta-button">
-                            <x-lucide-icon name="heart" size="18" />
-                            <span>Ajukan Adopsi</span>
-                            <x-lucide-icon name="arrow-up-right" size="18" class="af-cta-arrow" />
-                        </a>
-                        <span class="af-cta-note">
-                            Anda akan diarahkan ke halaman login atau registrasi terlebih dahulu sebelum mengisi formulir adopsi.
-                        </span>
+                        @if ($deadlineStatus === 'expired')
+                            <button type="button" onclick="showExpiredAdoptionNotice()" class="af-cta-button">
+                                <x-lucide-icon name="heart" size="18" />
+                                <span>Ajukan Adopsi</span>
+                                <x-lucide-icon name="alert-circle" size="18" class="af-cta-arrow" />
+                            </button>
+                            <span class="af-cta-note">
+                                Pengumuman berstatus Terlewati. Klik tombol untuk melihat informasi ketersediaan.
+                            </span>
+                        @else
+                            <a href="{{ $adoptUrl }}" class="af-cta-button">
+                                <x-lucide-icon name="heart" size="18" />
+                                <span>Ajukan Adopsi</span>
+                                <x-lucide-icon name="arrow-up-right" size="18" class="af-cta-arrow" />
+                            </a>
+                            <span class="af-cta-note">
+                                Anda akan diarahkan ke halaman login atau registrasi terlebih dahulu sebelum mengisi formulir adopsi.
+                            </span>
+                        @endif
                     @endauth
                 </div>
             </section>
+
+            @if ($deadlineStatus === 'expired' || session('expired_adoption_notice'))
+                <div
+                    id="expiredAdoptionNoticeBox"
+                    role="alert"
+                    aria-live="polite"
+                    @if (!session('expired_adoption_notice')) hidden @endif
+                    style="margin-top:16px;padding:18px 22px;border-radius:20px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #f59e0b;color:#78350f;box-shadow:0 12px 28px rgba(180,83,9,0.12);"
+                >
+                    <div style="display:flex;align-items:flex-start;gap:12px;">
+                        <span style="flex:0 0 auto;width:36px;height:36px;border-radius:12px;background:#fef08a;color:#b45309;display:inline-flex;align-items:center;justify-content:center;border:1px solid #f59e0b;">
+                            <x-lucide-icon name="alert-triangle" size="20" />
+                        </span>
+                        <div style="flex:1;min-width:0;">
+                            <strong style="display:block;font-size:15px;font-weight:800;color:#78350f;margin-bottom:4px;">
+                                Hewan Berstatus Terlewati — Pengajuan Adopsi Belum Dapat Dibuka
+                            </strong>
+                            <p style="margin:0;font-size:13.5px;line-height:1.65;color:#92400e;">
+                                {{ session('expired_adoption_notice') ?? 'Hewan ini memiliki status Terlewati sehingga ketersediaannya belum dapat dipastikan. Silakan tunggu konfirmasi lebih lanjut sebelum mengajukan permohonan adopsi. Anda juga dapat bertanya terlebih dahulu kepada Tim AnimalFriends melalui fitur konsultasi untuk memastikan ketersediaan hewan ini.' }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            @endif
         @endif
 
     </main>
@@ -654,7 +698,23 @@
         }, { passive: true });
     }
 
+    function showExpiredAdoptionNotice() {
+        const box = document.getElementById('expiredAdoptionNoticeBox');
+        if (!box) return;
+        box.hidden = false;
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        box.style.outline = '3px solid rgba(245, 158, 11, 0.45)';
+        setTimeout(function () {
+            box.style.outline = 'none';
+        }, 1200);
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        const noticeBox = document.getElementById('expiredAdoptionNoticeBox');
+        if (noticeBox && !noticeBox.hidden) {
+            noticeBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
         bindGallerySwipe(document.getElementById('detailMainImageBox'));
         bindGallerySwipe(document.getElementById('photoLightbox'));
     });
