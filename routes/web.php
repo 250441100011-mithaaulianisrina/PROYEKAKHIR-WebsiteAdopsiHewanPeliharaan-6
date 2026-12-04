@@ -285,6 +285,8 @@ Route::middleware(['auth', 'role:Super Admin|Petugas', 'permission:applications.
     ->group(function () {
 
         Route::get('/', [AdoptionApplicationReviewController::class, 'index'])->name('index');
+        Route::get('/dokumen/{document}', [\App\Http\Controllers\AdoptionApplicationController::class, 'downloadDocument'])
+            ->name('document');
         Route::get('/{application}', [AdoptionApplicationReviewController::class, 'show'])->name('show');
         Route::patch('/{application}/ubah-status', [AdoptionApplicationReviewController::class, 'updateStatus'])
             ->middleware('permission:applications.update-status|applications.review')

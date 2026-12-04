@@ -154,9 +154,19 @@
             },
 
             submitForm(event) {
-                if (this.selectedFiles.length < 3) {
-                    event.preventEvent?.();
+                if (this.isSubmitting) {
                     event.preventDefault();
+                    return;
+                }
+
+                if (event.target && event.target.querySelector('.af-input-invalid')) {
+                    this.isSubmitting = false;
+                    return;
+                }
+
+                if (this.selectedFiles.length < 3) {
+                    event.preventDefault();
+                    this.isSubmitting = false;
                     this.photoValidationMessage = 'Unggah minimal 3 foto hewan yang berbeda sebelum mengirim pengumuman.';
                     $dispatch('show-toast', { message: this.photoValidationMessage, type: 'error' });
                     return;
@@ -164,6 +174,7 @@
 
                 if (!this.photoConsent) {
                     event.preventDefault();
+                    this.isSubmitting = false;
                     this.photoValidationMessage = 'Centang persetujuan bahwa semua foto menampilkan hewan yang sama dan sesuai data yang dimasukkan.';
                     $dispatch('show-toast', { message: this.photoValidationMessage, type: 'error' });
                     return;
@@ -173,6 +184,8 @@
                 this.isSubmitting = true;
             }
         }"
+        @af-validation-failed.window="isSubmitting = false"
+        @pageshow.window="isSubmitting = false"
         x-init="
             if (selectedCategoryId && selectedTypeId) {
                 onTypeChange();

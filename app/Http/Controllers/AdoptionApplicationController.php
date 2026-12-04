@@ -61,11 +61,13 @@ class AdoptionApplicationController extends Controller
             ->where('slug', $slug)
             ->where('review_status', 'approved')
             ->where('publication_status', 'published')
-            ->where(function ($query) {
-                $query->whereNull('expires_at')
-                    ->orWhereDate('expires_at', '>=', now()->toDateString());
-            })
             ->firstOrFail();
+
+        if ($announcement->deadlineStatus() === 'expired') {
+            return redirect()
+                ->route('public.announcements.show', $slug)
+                ->with('expired_adoption_notice', 'Hewan ini memiliki status Terlewati sehingga ketersediaannya belum dapat dipastikan. Silakan tunggu konfirmasi lebih lanjut sebelum mengajukan permohonan adopsi. Anda juga dapat bertanya terlebih dahulu kepada Tim AnimalFriends melalui fitur konsultasi untuk memastikan ketersediaan hewan ini.');
+        }
 
         // Pencegahan adopsi hewan milik sendiri
         if ($announcement->animal->user_id === auth()->id()) {
@@ -103,11 +105,13 @@ class AdoptionApplicationController extends Controller
             ->where('slug', $slug)
             ->where('review_status', 'approved')
             ->where('publication_status', 'published')
-            ->where(function ($query) {
-                $query->whereNull('expires_at')
-                    ->orWhereDate('expires_at', '>=', now()->toDateString());
-            })
             ->firstOrFail();
+
+        if ($announcement->deadlineStatus() === 'expired') {
+            return redirect()
+                ->route('public.announcements.show', $slug)
+                ->with('expired_adoption_notice', 'Hewan ini memiliki status Terlewati sehingga ketersediaannya belum dapat dipastikan. Silakan tunggu konfirmasi lebih lanjut sebelum mengajukan permohonan adopsi. Anda juga dapat bertanya terlebih dahulu kepada Tim AnimalFriends melalui fitur konsultasi untuk memastikan ketersediaan hewan ini.');
+        }
 
         if ($announcement->animal->user_id === auth()->id()) {
             return redirect()
